@@ -148,6 +148,14 @@ export type SaranPerbaikanPageProps = {
     Outsourcings: FeedbackGroup[];
     allJabatan: Array<{ id: number; nama_jabatan: string }>;
     selectedJabatanId: string;
+    sikluses: Array<{
+        id: number;
+        title: string;
+        tanggal_mulai: string;
+        tanggal_selesai: string;
+        is_active: boolean;
+    }>;
+    selectedSiklusId: string;
 };
 
 export type UserManagementRow = {

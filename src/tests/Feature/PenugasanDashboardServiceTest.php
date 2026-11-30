@@ -123,6 +123,43 @@ function createPenugasanDashboardScenario(): array
     return [$operator, $administrator, $evaluatorUser, $penugasan, $outsourcing];
 }
 
+it('shows feedback only from the selected siklus', function (): void {
+    [$operator, , , $activePenugasan, $outsourcing] = createPenugasanDashboardScenario();
+
+    $historySiklus = Siklus::forceCreate([
+        'uuid' => (string) Str::uuid(),
+        'title' => 'Semester II tahun 2025',
+        'tanggal_mulai' => now()->subYear()->startOfMonth(),
+        'tanggal_selesai' => now()->subYear()->endOfMonth(),
+        'is_active' => false,
+    ]);
+
+    Penugasan::forceCreate([
+        'uuid' => (string) Str::uuid(),
+        'bobot_skor_id' => $activePenugasan->bobot_skor_id,
+        'siklus_id' => $historySiklus->id,
+        'outsourcing_id' => $activePenugasan->outsourcing_id,
+        'penilai_id' => $activePenugasan->penilai_id,
+        'tipe_penilai' => $activePenugasan->tipe_penilai,
+        'status' => 'completed',
+        'catatan' => 'Masukan siklus lampau.',
+    ]);
+
+    $this
+        ->actingAs($operator)
+        ->get(route('os.saranEvaluator', [
+            'jabatan_id' => $outsourcing->jabatan_id,
+            'siklus_id' => $historySiklus->id,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/saranperbaikan/page')
+            ->where('selectedSiklusId', (string) $historySiklus->id)
+            ->where('Outsourcings.0.evaluators.0.penugasan.0.catatan', 'Masukan siklus lampau.')
+            ->has('Outsourcings.0.evaluators.0.penugasan', 1)
+        );
+});
+
 it('sends lean evaluator assignment payloads to the penugasan page', function (): void {
     [$operator] = createPenugasanDashboardScenario();
 

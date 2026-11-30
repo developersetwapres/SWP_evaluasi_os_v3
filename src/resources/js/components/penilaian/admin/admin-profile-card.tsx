@@ -35,7 +35,7 @@ export function AdminProfileCard() {
                     <div className="space-y-2">
                         <div className="flex items-center space-x-2">
                             <span className="font-medium">Email:</span>
-                            <span>{user?.email}</span>
+                            <span>{user?.email ?? user?.nip_sso}</span>
                         </div>
                         <div className="flex items-center space-x-2">
                             <span className="font-medium">Role:</span>

@@ -5,29 +5,35 @@ namespace App\Services\Penilaian;
 use App\Models\Jabatan;
 use App\Models\MasterPegawai;
 use App\Models\Outsourcing;
+use App\Models\Siklus;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class SaranPerbaikanEvaluatorService
 {
-    public function saran(?int $jabatanId = null): array
+    public function saran(?int $jabatanId = null, ?int $siklusId = null): array
     {
+        $siklusId ??= Siklus::query()
+            ->where('is_active', true)
+            ->value('id');
+
         $query = Jabatan::query()
             ->select(['id', 'nama_jabatan'])
             ->with([
                 'outsourcings' => function ($query) {
                     $query
-                        ->select(['id','uuid','name','image','jabatan_id','is_active'])
+                        ->select(['id', 'uuid', 'name', 'image', 'jabatan_id', 'is_active'])
                         ->where('is_active', true);
                 },
                 'outsourcings.penugasan' => fn($query) => $query
-                    ->select(['id','uuid','siklus_id','outsourcing_id','penilai_id','tipe_penilai','catatan','area_pengembangan','kekuatan_teramati']),
+                    ->select(['id', 'uuid', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'catatan', 'area_pengembangan', 'kekuatan_teramati'])
+                    ->where('siklus_id', $siklusId),
                 'outsourcings.penugasan.evaluators' => fn($query) => $query
-                    ->select(['id','email','userable_id','userable_type','nip']),
+                    ->select(['id', 'email', 'userable_id', 'userable_type', 'nip']),
                 'outsourcings.penugasan.evaluators.userable' => fn(MorphTo $morphTo) => $morphTo->constrain([
                     MasterPegawai::class => fn($query) => $query
-                        ->select(['id','uuid','nip','name','image','jabatan']),
+                        ->select(['id', 'uuid', 'nip', 'name', 'image', 'jabatan']),
                     Outsourcing::class => fn($query) => $query
-                        ->select(['id','uuid','nip','name','image']),
+                        ->select(['id', 'uuid', 'nip', 'name', 'image']),
                 ]),
             ]);
 

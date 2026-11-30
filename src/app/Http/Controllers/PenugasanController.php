@@ -373,17 +373,26 @@ class PenugasanController extends Controller
         SaranPerbaikanEvaluatorService $service,
         Request $request
     ): Response {
-        $request->validate([
+        $filters = $request->validate([
             'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
+            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
         ]);
 
         $jabatanId = $request->filled('jabatan_id')
             ? $request->integer('jabatan_id')
             : Jabatan::where('kode_jabatan', 'DESAINER_GRAFIS')->value('id');
 
+        $sikluses = Siklus::query()
+            ->select(['id', 'title', 'tanggal_mulai', 'tanggal_selesai', 'is_active'])
+            ->orderByDesc('id')
+            ->get();
+        $activeSiklusId = $sikluses->firstWhere('is_active', true)?->id;
+        $siklusId = isset($filters['siklus_id'])
+            ? (int) $filters['siklus_id']
+            : ($activeSiklusId ?? $sikluses->first()?->id);
 
         $data = [
-            'Outsourcings' => $service->saran($jabatanId),
+            'Outsourcings' => $service->saran($jabatanId, $siklusId),
 
             'allJabatan' => Jabatan::select('id', 'nama_jabatan')
                 ->whereNot('kode_jabatan', 'UMUM')
@@ -391,16 +400,26 @@ class PenugasanController extends Controller
                 ->get(),
 
             'selectedJabatanId' => (string) $jabatanId,
+            'sikluses' => $sikluses,
+            'selectedSiklusId' => (string) ($siklusId ?? ''),
         ];
 
         return Inertia::render('admin/saranperbaikan/page', $data);
     }
 
     public function exportSaranPerbaikan(
-        SaranPerbaikanEvaluatorService $service
+        SaranPerbaikanEvaluatorService $service,
+        Request $request
     ): Response {
+        $filters = $request->validate([
+            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+        ]);
+        $siklusId = isset($filters['siklus_id'])
+            ? (int) $filters['siklus_id']
+            : Siklus::query()->where('is_active', true)->value('id');
+
         return Inertia::render('exportexcel/exportSaranPerbaikan', [
-            'outsourcings' => $service->saran(),
+            'outsourcings' => $service->saran(null, $siklusId),
         ]);
     }
 }
