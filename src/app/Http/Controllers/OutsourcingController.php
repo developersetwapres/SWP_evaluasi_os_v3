@@ -149,7 +149,7 @@ class OutsourcingController extends Controller
         SiklusSelectionService $siklusSelection
     ): Response {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
         $siklusId = $siklusSelection->selected($request)?->id;
 
@@ -301,7 +301,7 @@ class OutsourcingController extends Controller
         SiklusSelectionService $siklusSelection
     ): Response {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
 
         return Inertia::render('exportexcel/exportToExcelMentahan', [

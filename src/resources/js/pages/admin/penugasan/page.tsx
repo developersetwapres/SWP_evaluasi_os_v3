@@ -137,9 +137,9 @@ export default function PeerAssignment({
     outsourcing,
     evaluators,
 }: initialData) {
-    const { adminSikluses, adminSelectedSiklusId } = usePage().props;
+    const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
     const selectedSiklus = adminSikluses.find(
-        (siklus) => String(siklus.id) === adminSelectedSiklusId,
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid,
     );
     const canManageAssignments = selectedSiklus?.is_active ?? false;
     const [searchTerm, setSearchTerm] = useState('');

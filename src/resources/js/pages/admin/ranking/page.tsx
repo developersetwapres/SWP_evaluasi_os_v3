@@ -110,7 +110,7 @@ export default function RankingPage({
     allJabatan,
     selectedJabatanId: initialSelectedJabatanId,
 }: RankingPageProps) {
-    const { adminSelectedSiklusId } = usePage().props;
+    const { adminSelectedSiklusUuid } = usePage().props;
     const [isLoading, setIsLoading] = useState(false);
 
     // Extract jabatan options - use allJabatan if provided, otherwise extract from current data
@@ -178,7 +178,7 @@ export default function RankingPage({
             ranking.url({
                 query: {
                     jabatan_id: jabatanId,
-                    siklus_id: adminSelectedSiklusId || null,
+                    siklus_uuid: adminSelectedSiklusUuid || null,
                 },
             }),
             {

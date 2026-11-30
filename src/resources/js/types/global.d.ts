@@ -13,11 +13,11 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             adminSikluses: Array<{
-                id: number;
+                uuid: string;
                 title: string;
                 is_active: boolean;
             }>;
-            adminSelectedSiklusId: string;
+            adminSelectedSiklusUuid: string;
             sidebarOpen: boolean;
             flash: {
                 pathTemp: string | null;

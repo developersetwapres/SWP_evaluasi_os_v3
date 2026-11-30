@@ -18,15 +18,14 @@ import {
 import { home } from '@/routes/administrator';
 
 export function AdminProfileCard() {
-    const { auth, adminSikluses, adminSelectedSiklusId } = usePage().props;
+    const { auth, adminSikluses, adminSelectedSiklusUuid } = usePage().props;
     const user = auth.user;
     const [isSwitchingSiklus, setIsSwitchingSiklus] = useState(false);
 
-    const handleSiklusChange = (siklusId: string) => {
+    const handleSiklusChange = (siklusUuid: string) => {
         const currentUrl = new URL(window.location.href);
-        currentUrl.searchParams.set('siklus_id', siklusId);
-
-        console.log(`${currentUrl.pathname}${currentUrl.search}`);
+        currentUrl.searchParams.set('siklus_uuid', siklusUuid);
+        currentUrl.searchParams.delete('siklus_id');
 
         router.visit(`${currentUrl.pathname}${currentUrl.search}`, {
             preserveScroll: true,
@@ -38,17 +37,75 @@ export function AdminProfileCard() {
     return (
         <Card className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
             <CardHeader>
-                <div className="flex items-center space-x-4">
-                    <div className="rounded-full bg-white/20 p-3">
-                        <User className="h-8 w-8 text-white" />
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center space-x-4">
+                        <div className="rounded-full bg-white/20 p-3">
+                            <User className="h-8 w-8 text-white" />
+                        </div>
+                        <div>
+                            <CardTitle className="text-2xl text-white">
+                                {user.userable?.name}
+                            </CardTitle>
+                            <CardDescription className="text-blue-100">
+                                {user.userable?.nip}
+                            </CardDescription>
+                        </div>
                     </div>
-                    <div>
-                        <CardTitle className="text-2xl text-white">
-                            {user.userable?.name}
-                        </CardTitle>
-                        <CardDescription className="text-blue-100">
-                            {user.userable?.nip}
-                        </CardDescription>
+
+                    <div className="w-full sm:w-auto sm:min-w-[280px]">
+                        <div className="mb-2 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-blue-100">
+                                <CalendarDays className="h-4 w-4 shrink-0" />
+
+                                <div className="flex flex-col">
+                                    <span className="text-xs font-medium">
+                                        Konteks Penilaian
+                                    </span>
+
+                                    <p className="text-[11px] leading-relaxed text-blue-100">
+                                        {isSwitchingSiklus
+                                            ? 'Sedang memuat data siklus...'
+                                            : 'Pilih siklus lain untuk melihat data evaluasi.'}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <Select
+                            value={adminSelectedSiklusUuid}
+                            onValueChange={handleSiklusChange}
+                            disabled={
+                                adminSikluses.length === 0 || isSwitchingSiklus
+                            }
+                        >
+                            <SelectTrigger className="h-auto border-white/30 bg-white/70 px-3 py-2.5 text-gray-700 shadow-none transition-all hover:bg-white/80 focus:ring-white/40 [&>svg]:text-gray-800">
+                                <div className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                                    <div className="min-w-0 flex-1">
+                                        <SelectValue placeholder="Pilih siklus evaluasi" />
+                                    </div>
+                                </div>
+                            </SelectTrigger>
+
+                            <SelectContent>
+                                {adminSikluses.map((siklus) => (
+                                    <SelectItem
+                                        key={siklus.uuid}
+                                        value={siklus.uuid}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-sm">
+                                                {siklus.title}
+                                            </span>
+                                            {siklus.is_active && (
+                                                <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">
+                                                    Aktif
+                                                </span>
+                                            )}
+                                        </div>
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
             </CardHeader>
@@ -103,41 +160,6 @@ export function AdminProfileCard() {
                                     : user.userable?.jabatan?.nama_jabatan}
                             </span>
                         </div>
-                    </div>
-                </div>
-                <div className="mt-5 flex flex-col gap-2 border-t border-white/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-2 text-sm font-medium">
-                        <CalendarDays className="h-4 w-4" />
-                        Siklus Penilaian
-                    </div>
-                    <div className="flex items-center gap-2 sm:w-80">
-                        <Select
-                            value={adminSelectedSiklusId}
-                            onValueChange={handleSiklusChange}
-                            disabled={
-                                adminSikluses.length === 0 || isSwitchingSiklus
-                            }
-                        >
-                            <SelectTrigger className="border-white/30 bg-white/15 text-white focus:ring-white/40 [&>svg]:text-white">
-                                <SelectValue placeholder="Pilih siklus" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {adminSikluses.map((siklus) => (
-                                    <SelectItem
-                                        key={siklus.id}
-                                        value={String(siklus.id)}
-                                    >
-                                        {siklus.title}
-                                        {siklus.is_active
-                                            ? ' (Aktif)'
-                                            : ' (Riwayat)'}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {isSwitchingSiklus && (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
                     </div>
                 </div>
             </CardContent>

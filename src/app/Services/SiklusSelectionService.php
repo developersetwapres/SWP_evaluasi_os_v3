@@ -21,16 +21,14 @@ class SiklusSelectionService
 
     public function selected(Request $request): ?Siklus
     {
-        $requestedId = $request->query('siklus_id');
+        $requestedUuid = $request->query('siklus_uuid');
 
-        if ($requestedId !== null) {
-            if (! is_string($requestedId) && ! is_int($requestedId)) {
+        if ($requestedUuid !== null) {
+            if (! is_string($requestedUuid)) {
                 return null;
             }
 
-            $id = filter_var($requestedId, FILTER_VALIDATE_INT);
-
-            return $id === false ? null : Siklus::query()->find($id);
+            return Siklus::query()->where('uuid', $requestedUuid)->first();
         }
 
         return Siklus::query()

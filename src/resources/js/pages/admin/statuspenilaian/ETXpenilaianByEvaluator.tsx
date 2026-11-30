@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 
 export default function ETXpenilaianByEvaluator({ evaluators }: any) {
-    const { adminSelectedSiklusId } = usePage().props;
+    const { adminSelectedSiklusUuid } = usePage().props;
     const downloaded = useRef(false);
 
     useEffect(() => {
@@ -31,11 +31,11 @@ export default function ETXpenilaianByEvaluator({ evaluators }: any) {
         setTimeout(() => {
             router.get(
                 statuspenilaian.url({
-                    query: { siklus_id: adminSelectedSiklusId || null },
+                    query: { siklus_uuid: adminSelectedSiklusUuid || null },
                 }),
             );
         }, 300);
-    }, [adminSelectedSiklusId, evaluators]);
+    }, [adminSelectedSiklusUuid, evaluators]);
 
     // Page ini memang tidak render apa-apa
     return null;

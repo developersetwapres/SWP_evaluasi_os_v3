@@ -285,7 +285,7 @@ class PenilaianController extends Controller
     ): Response {
         $filters = $request->validate([
             'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
         $jabatanId = $filters['jabatan_id']
             ?? Jabatan::where('kode_jabatan', 'DESAINER_GRAFIS')->value('id');

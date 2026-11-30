@@ -308,7 +308,7 @@ export default function SaranPerbaikan({
     allJabatan = [],
     selectedJabatanId: initialSelectedJabatanId,
 }: SaranPerbaikanPageProps) {
-    const { adminSikluses, adminSelectedSiklusId } = usePage().props;
+    const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
     const [isLoading, setIsLoading] = useState(false);
 
     const positions = useMemo(() => {
@@ -371,7 +371,7 @@ export default function SaranPerbaikan({
         positions.find((position) => position.value === selectedJabatanId)
             ?.label || 'Semua Jabatan';
     const selectedSiklus = adminSikluses.find(
-        (siklus) => String(siklus.id) === adminSelectedSiklusId,
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid,
     );
 
     const visitWithFilters = (filters: { jabatan_id: string }) => {
@@ -380,7 +380,7 @@ export default function SaranPerbaikan({
             saranEvaluator({
                 query: {
                     ...filters,
-                    siklus_id: adminSelectedSiklusId,
+                    siklus_uuid: adminSelectedSiklusUuid,
                 },
             }),
             {
@@ -436,7 +436,7 @@ export default function SaranPerbaikan({
                             <Link
                                 href={exportSaranEvaluator({
                                     query: {
-                                        siklus_id: adminSelectedSiklusId,
+                                        siklus_uuid: adminSelectedSiklusUuid,
                                     },
                                 })}
                             >

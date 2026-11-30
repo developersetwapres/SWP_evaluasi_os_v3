@@ -37,7 +37,7 @@ export default function StatusPenilaian({
     byOutsourcings,
     byEvaluators,
 }: StatusPenilaianPageProps) {
-    const { adminSelectedSiklusId } = usePage().props;
+    const { adminSelectedSiklusUuid } = usePage().props;
     const [evaluatorFilter, setEvaluatorFilter] = useState<
         'all' | 'completed' | 'incomplete'
     >('all');
@@ -102,8 +102,8 @@ export default function StatusPenilaian({
                                 className="flex items-center gap-2 rounded-md bg-green-800 px-4 py-1.5 text-sm text-white hover:bg-green-900"
                                 href={evaluators.url({
                                     query: {
-                                        siklus_id:
-                                            adminSelectedSiklusId || null,
+                                        siklus_uuid:
+                                            adminSelectedSiklusUuid || null,
                                     },
                                 })}
                             >
@@ -115,8 +115,8 @@ export default function StatusPenilaian({
                                 className="flex items-center gap-2 rounded-md bg-green-800 px-4 py-1.5 text-sm text-white hover:bg-green-900"
                                 href={outsourcings.url({
                                     query: {
-                                        siklus_id:
-                                            adminSelectedSiklusId || null,
+                                        siklus_uuid:
+                                            adminSelectedSiklusUuid || null,
                                     },
                                 })}
                             >

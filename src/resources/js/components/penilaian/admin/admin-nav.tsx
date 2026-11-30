@@ -18,15 +18,15 @@ import { index as userIndex } from '@/routes/user';
 
 export function AdminNav() {
     const { url } = usePage();
-    const { adminSelectedSiklusId } = usePage().props;
+    const { adminSelectedSiklusUuid } = usePage().props;
     const withSelectedSiklus = (href: string) => {
-        if (!adminSelectedSiklusId) {
+        if (!adminSelectedSiklusUuid) {
             return href;
         }
 
         const separator = href.includes('?') ? '&' : '?';
 
-        return `${href}${separator}siklus_id=${encodeURIComponent(adminSelectedSiklusId)}`;
+        return `${href}${separator}siklus_uuid=${encodeURIComponent(adminSelectedSiklusUuid)}`;
     };
 
     const navItems = [

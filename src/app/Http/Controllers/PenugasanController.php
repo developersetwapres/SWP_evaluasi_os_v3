@@ -39,7 +39,7 @@ class PenugasanController extends Controller
     ): Response
     {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
         $siklus = $siklusSelection->selected($request);
 
@@ -340,7 +340,7 @@ class PenugasanController extends Controller
     ): Response
     {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
 
         return Inertia::render('admin/statuspenilaian/ETXpenilaianByOutsourcing', [
@@ -357,7 +357,7 @@ class PenugasanController extends Controller
     ): Response
     {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
 
         return Inertia::render('admin/statuspenilaian/ETXpenilaianByEvaluator', [
@@ -374,7 +374,7 @@ class PenugasanController extends Controller
     ): Response
     {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
         $siklusId = $siklusSelection->selected($request)?->id;
 
@@ -409,7 +409,7 @@ class PenugasanController extends Controller
     ): Response {
         $request->validate([
             'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
 
         $jabatanId = $request->filled('jabatan_id')
@@ -438,7 +438,7 @@ class PenugasanController extends Controller
         SiklusSelectionService $siklusSelection
     ): Response {
         $request->validate([
-            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
         $siklusId = $siklusSelection->selected($request)?->id;
 

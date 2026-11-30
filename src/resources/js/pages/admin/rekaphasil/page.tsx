@@ -32,7 +32,7 @@ export default function ResultsRecapPage({
     filters,
     units,
 }: RekapHasilPageProps) {
-    const { adminSelectedSiklusId } = usePage().props;
+    const { adminSelectedSiklusUuid } = usePage().props;
     const [searchTerm, setSearchTerm] = useState(filters.search);
     const [filterUnit, setFilterUnit] = useState(filters.kodeBiro ?? 'all');
     const results = evaluationResults ?? [];
@@ -41,7 +41,7 @@ export default function ResultsRecapPage({
         router.get(
             dashboard.url({
                 query: {
-                    siklus_id: adminSelectedSiklusId || null,
+                    siklus_uuid: adminSelectedSiklusUuid || null,
                     search: nextSearch || null,
                     kode_biro: nextKodeBiro === 'all' ? null : nextKodeBiro,
                 },
@@ -137,7 +137,8 @@ export default function ResultsRecapPage({
                             className="flex items-center gap-2 space-x-2 rounded-md bg-green-800 px-4 py-1.5 text-sm text-white hover:bg-green-900"
                             href={exportMentahan.url({
                                 query: {
-                                    siklus_id: adminSelectedSiklusId || null,
+                                    siklus_uuid:
+                                        adminSelectedSiklusUuid || null,
                                 },
                             })}
                         >
@@ -275,8 +276,8 @@ export default function ResultsRecapPage({
                                             result.uuid,
                                             {
                                                 query: {
-                                                    siklus_id:
-                                                        adminSelectedSiklusId ||
+                                                    siklus_uuid:
+                                                        adminSelectedSiklusUuid ||
                                                         null,
                                                 },
                                             },

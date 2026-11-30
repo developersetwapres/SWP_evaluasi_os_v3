@@ -68,7 +68,7 @@ class HandleInertiaRequests extends Middleware
             'adminSikluses' => fn() => $user
                 ? app(SiklusSelectionService::class)->options()
                 : [],
-            'adminSelectedSiklusId' => fn() => $user
+            'adminSelectedSiklusUuid' => fn() => $user
                 ? (string) (app(SiklusSelectionService::class)->selected($request)?->uuid ?? '')
                 : '',
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

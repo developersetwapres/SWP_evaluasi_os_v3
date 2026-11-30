@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 
 export default function ETXpenilaianByOutsourcing({ outsourcings }: any) {
-    const { adminSelectedSiklusId } = usePage().props;
+    const { adminSelectedSiklusUuid } = usePage().props;
     const downloaded = useRef(false);
 
     useEffect(() => {
@@ -39,11 +39,11 @@ export default function ETXpenilaianByOutsourcing({ outsourcings }: any) {
         setTimeout(() => {
             router.get(
                 statuspenilaian.url({
-                    query: { siklus_id: adminSelectedSiklusId || null },
+                    query: { siklus_uuid: adminSelectedSiklusUuid || null },
                 }),
             );
         }, 300);
-    }, [adminSelectedSiklusId, outsourcings]);
+    }, [adminSelectedSiklusUuid, outsourcings]);
 
     return null; // ⬅️ page ini memang "silent worker"
 }
