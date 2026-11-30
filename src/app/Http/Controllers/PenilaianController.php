@@ -14,6 +14,7 @@ use App\Http\Resources\RekapHasilResource;
 use App\Http\Resources\EvaluationFormResource;
 use App\Models\MasterPegawai;
 use App\Services\Penilaian\EvaluationEngineService;
+use App\Services\SiklusSelectionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
@@ -172,11 +173,13 @@ class PenilaianController extends Controller
 
     public function rekaphasil(
         FilterRekapHasilRequest $request,
-        EvaluationEngineService $engine
+        EvaluationEngineService $engine,
+        SiklusSelectionService $siklusSelection
     ): Response {
         $filters = $request->validated();
         $search = trim($filters['search'] ?? '');
         $kodeBiro = $filters['kode_biro'] ?? null;
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         $evaluationResults = Outsourcing::query()
             ->select([
@@ -189,8 +192,9 @@ class PenilaianController extends Controller
                 'is_active',
             ])
             ->with([
-                'penugasanAktif' => fn($query) => $query
+                'penugasan' => fn($query) => $query
                     ->select(['id', 'uuid', 'bobot_skor_id', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'status', 'catatan'])
+                    ->where('siklus_id', $siklusId)
                     ->with([
                         'bobotSkor:id,bobot',
                         'evaluators' => fn($query) => $query
@@ -226,7 +230,7 @@ class PenilaianController extends Controller
             ->orderBy('name', 'asc')
             ->get()
             ->map(function ($os) use ($engine) {
-                $result = $engine->calculate($os->penugasanAktif);
+                $result = $engine->calculate($os->penugasan);
 
                 return [
                     'id' => $os->id,
@@ -276,17 +280,24 @@ class PenilaianController extends Controller
 
     public function ranking(
         EvaluationEngineService $engine,
-        Request $request
+        Request $request,
+        SiklusSelectionService $siklusSelection
     ): Response {
-        $jabatanId = $request->input('jabatan_id')
+        $filters = $request->validate([
+            'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
+        ]);
+        $jabatanId = $filters['jabatan_id']
             ?? Jabatan::where('kode_jabatan', 'DESAINER_GRAFIS')->value('id');
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         $outsourcings = Outsourcing::query()
             ->select(['id', 'uuid', 'name', 'image', 'jabatan_id', 'is_active'])
             ->with([
                 'jabatan:id,nama_jabatan',
-                'penugasanAktif' => fn($query) => $query
+                'penugasan' => fn($query) => $query
                     ->select(['id', 'uuid', 'bobot_skor_id', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'status', 'catatan'])
+                    ->where('siklus_id', $siklusId)
                     ->with([
                         'bobotSkor:id,bobot',
                         'evaluators' => fn($query) => $query

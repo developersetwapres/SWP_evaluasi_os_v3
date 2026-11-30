@@ -16,7 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import {
     ChevronLeft,
@@ -110,6 +110,7 @@ export default function RankingPage({
     allJabatan,
     selectedJabatanId: initialSelectedJabatanId,
 }: RankingPageProps) {
+    const { adminSelectedSiklusUuid } = usePage().props;
     const [isLoading, setIsLoading] = useState(false);
 
     // Extract jabatan options - use allJabatan if provided, otherwise extract from current data
@@ -146,7 +147,10 @@ export default function RankingPage({
                     total: Number(item.total ?? 0),
                     rank: Number(item.ranking ?? 0),
                 }))
-                .sort((a: RankingChartItem, b: RankingChartItem) => a.rank - b.rank);
+                .sort(
+                    (a: RankingChartItem, b: RankingChartItem) =>
+                        a.rank - b.rank,
+                );
         });
     }, [outsourcingData]);
 
@@ -170,11 +174,19 @@ export default function RankingPage({
         setIsLoading(true);
 
         // Fetch data with the selected jabatan_id
-        router.visit(`${ranking.url()}?jabatan_id=${jabatanId}`, {
-            onFinish: () => {
-                setIsLoading(false);
+        router.visit(
+            ranking.url({
+                query: {
+                    jabatan_id: jabatanId,
+                    siklus_uuid: adminSelectedSiklusUuid || null,
+                },
+            }),
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     const topPerformer = currentData[0] || { name: 'N/A', total: 0 };
@@ -183,7 +195,8 @@ export default function RankingPage({
         currentData.length > 0
             ? Math.round(
                   currentData.reduce(
-                      (sum: number, item: RankingChartItem) => sum + Number(item.total || 0),
+                      (sum: number, item: RankingChartItem) =>
+                          sum + Number(item.total || 0),
                       0,
                   ) / currentData.length,
               )

@@ -42,7 +42,8 @@ export default function nilaiAkhir({
     evaluatorScores,
 }: NilaiAkhirProps) {
     const [isResetNilaiOpen, setIsResetNilaiOpen] = useState(false);
-    const [selectedPenilaian, setSelectedPenilaian] = useState<EvaluatorScore | null>(null);
+    const [selectedPenilaian, setSelectedPenilaian] =
+        useState<EvaluatorScore | null>(null);
 
     const handleResetNilai = () => {
         if (!selectedPenilaian) {
@@ -78,7 +79,7 @@ export default function nilaiAkhir({
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-6">
                                     <img
-                                        src={`/storage/${image}`}
+                                        src={image}
                                         alt={name}
                                         className="h-24 w-24 rounded-full border-4 border-white shadow-lg"
                                     />
@@ -192,7 +193,10 @@ export default function nilaiAkhir({
                         <CardContent className="p-8">
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                 {evaluatorScores.map(
-                                    (evaluator: EvaluatorScore, index: number) => {
+                                    (
+                                        evaluator: EvaluatorScore,
+                                        index: number,
+                                    ) => {
                                         const evaluatorType =
                                             evaluator.type === 'atasan'
                                                 ? 'Atasan'

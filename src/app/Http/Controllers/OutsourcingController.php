@@ -12,7 +12,9 @@ use App\Models\Jabatan;
 use App\Models\Pilar;
 use App\Models\MasterPegawai;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Http\Request;
 use App\Services\Penilaian\EvaluationEngineService;
+use App\Services\SiklusSelectionService;
 use App\Services\Uploadfile\FotoUserService;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -142,12 +144,19 @@ class OutsourcingController extends Controller
 
     public function nilaiAkhir(
         Outsourcing $outsourcing,
-        EvaluationEngineService $engine
+        EvaluationEngineService $engine,
+        Request $request,
+        SiklusSelectionService $siklusSelection
     ): Response {
+        $request->validate([
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
+        ]);
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         $outsourcing->load([
             'penugasan' => fn($query) => $query
                 ->select(['id', 'uuid', 'bobot_skor_id', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'status', 'catatan', 'area_pengembangan', 'kekuatan_teramati'])
+                ->where('siklus_id', $siklusId)
                 ->with([
                     'bobotSkor:id,bobot',
                     'evaluators' => fn($query) => $query
@@ -286,10 +295,19 @@ class OutsourcingController extends Controller
         return Inertia::render('admin/detail/nilai-perkriteria', $data);
     }
 
-    public function exportNilaiMentahan(EvaluationEngineService $engine): Response
-    {
+    public function exportNilaiMentahan(
+        EvaluationEngineService $engine,
+        Request $request,
+        SiklusSelectionService $siklusSelection
+    ): Response {
+        $request->validate([
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
+        ]);
+
         return Inertia::render('exportexcel/exportToExcelMentahan', [
-            'evaluationResults' => $engine->buildExportRows()
+            'evaluationResults' => $engine->buildExportRowsForSiklus(
+                $siklusSelection->selected($request)?->id
+            ),
         ]);
     }
 }

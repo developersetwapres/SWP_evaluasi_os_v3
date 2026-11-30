@@ -31,6 +31,7 @@ class FilterRekapHasilRequest extends FormRequest
                 'max:191',
                 Rule::exists('biros', 'kode_biro'),
             ],
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ];
     }
 }

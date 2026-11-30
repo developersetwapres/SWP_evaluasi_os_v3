@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\MasterPegawai;
 use App\Models\Outsourcing;
+use App\Services\SiklusSelectionService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -64,6 +65,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
             ],
+            'adminSikluses' => fn() => $user
+                ? app(SiklusSelectionService::class)->options()
+                : [],
+            'adminSelectedSiklusUuid' => fn() => $user
+                ? (string) (app(SiklusSelectionService::class)->selected($request)?->uuid ?? '')
+                : '',
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
                 'pathTemp' => fn() => $request->session()->get('pathTemp'),

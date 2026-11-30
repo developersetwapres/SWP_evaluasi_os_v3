@@ -1,11 +1,12 @@
 'use client';
 
 import { statuspenilaian } from '@/routes/penugasan';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 
 export default function ETXpenilaianByEvaluator({ evaluators }: any) {
+    const { adminSelectedSiklusUuid } = usePage().props;
     const downloaded = useRef(false);
 
     useEffect(() => {
@@ -28,9 +29,13 @@ export default function ETXpenilaianByEvaluator({ evaluators }: any) {
         XLSX.writeFile(workbook, 'status_penilaian_by_evaluator.xlsx');
 
         setTimeout(() => {
-            router.get(statuspenilaian.url());
+            router.get(
+                statuspenilaian.url({
+                    query: { siklus_uuid: adminSelectedSiklusUuid || null },
+                }),
+            );
         }, 300);
-    }, [evaluators]);
+    }, [adminSelectedSiklusUuid, evaluators]);
 
     // Page ini memang tidak render apa-apa
     return null;

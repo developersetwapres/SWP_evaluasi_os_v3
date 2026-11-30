@@ -1,11 +1,12 @@
 'use client';
 
 import { statuspenilaian } from '@/routes/penugasan';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 
 export default function ETXpenilaianByOutsourcing({ outsourcings }: any) {
+    const { adminSelectedSiklusUuid } = usePage().props;
     const downloaded = useRef(false);
 
     useEffect(() => {
@@ -36,9 +37,13 @@ export default function ETXpenilaianByOutsourcing({ outsourcings }: any) {
 
         // ⏱️ tunggu download mulai → balik
         setTimeout(() => {
-            router.get(statuspenilaian.url());
+            router.get(
+                statuspenilaian.url({
+                    query: { siklus_uuid: adminSelectedSiklusUuid || null },
+                }),
+            );
         }, 300);
-    }, [outsourcings]);
+    }, [adminSelectedSiklusUuid, outsourcings]);
 
     return null; // ⬅️ page ini memang "silent worker"
 }

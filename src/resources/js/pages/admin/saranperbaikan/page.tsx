@@ -1,9 +1,11 @@
 'use client';
 
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     BriefcaseBusiness,
+    CalendarDays,
     FileSpreadsheet,
+    History,
     Loader2,
     MessageSquareText,
     Sparkles,
@@ -306,6 +308,7 @@ export default function SaranPerbaikan({
     allJabatan = [],
     selectedJabatanId: initialSelectedJabatanId,
 }: SaranPerbaikanPageProps) {
+    const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
     const [isLoading, setIsLoading] = useState(false);
 
     const positions = useMemo(() => {
@@ -339,10 +342,8 @@ export default function SaranPerbaikan({
         }));
     }, [allJabatan, Outsourcings]);
 
-    const [selectedJabatanId, setSelectedJabatanId] = useState(
-        initialSelectedJabatanId ?? positions?.[0]?.value ?? '',
-    );
-
+    const selectedJabatanId =
+        initialSelectedJabatanId ?? positions?.[0]?.value ?? '';
     const entries = useMemo<PersonEntry[]>(() => {
         if (!Array.isArray(Outsourcings)) {
             return [];
@@ -369,16 +370,30 @@ export default function SaranPerbaikan({
     const selectedJabatanLabel =
         positions.find((position) => position.value === selectedJabatanId)
             ?.label || 'Semua Jabatan';
+    const selectedSiklus = adminSikluses.find(
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid,
+    );
+
+    const visitWithFilters = (filters: { jabatan_id: string }) => {
+        setIsLoading(true);
+        router.visit(
+            saranEvaluator({
+                query: {
+                    ...filters,
+                    siklus_uuid: adminSelectedSiklusUuid,
+                },
+            }),
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
 
     const handleJabatanChange = (jabatanId: string) => {
-        setSelectedJabatanId(jabatanId);
-        setIsLoading(true);
-
-        // Fetch data dengan jabatan_id
-        router.visit(saranEvaluator({ query: { jabatan_id: jabatanId } }), {
-            onFinish: () => {
-                setIsLoading(false);
-            },
+        visitWithFilters({
+            jabatan_id: jabatanId,
         });
     };
 
@@ -418,7 +433,13 @@ export default function SaranPerbaikan({
                             asChild
                             className="gap-2 rounded-xl bg-[#217346] px-4 py-2.5 font-semibold text-white shadow-sm transition-all hover:bg-[#185c37] hover:shadow-md"
                         >
-                            <Link href={exportSaranEvaluator()}>
+                            <Link
+                                href={exportSaranEvaluator({
+                                    query: {
+                                        siklus_uuid: adminSelectedSiklusUuid,
+                                    },
+                                })}
+                            >
                                 <FileSpreadsheet className="h-4 w-4" />
                                 Export
                             </Link>
@@ -448,8 +469,8 @@ export default function SaranPerbaikan({
             </section>
 
             <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-950">
-                <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                    <div className="w-full md:max-w-sm">
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                    <div className="w-full">
                         <label className="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                             Pilih Jabatan
                         </label>
@@ -481,18 +502,42 @@ export default function SaranPerbaikan({
                         </div>
                     </div>
 
-                    <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-900/70">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-slate-800">
-                            <BriefcaseBusiness className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                    <div className="flex flex-wrap gap-2 lg:justify-end">
+                        <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-900/70">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-slate-800">
+                                <BriefcaseBusiness className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                            </div>
+
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-medium text-slate-400 uppercase">
+                                    Jabatan
+                                </p>
+                                <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                    {selectedJabatanLabel}
+                                </p>
+                            </div>
                         </div>
 
-                        <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-slate-400 uppercase">
-                                Ditampilkan
-                            </p>
-                            <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                {selectedJabatanLabel}
-                            </p>
+                        <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-900/70">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-slate-800">
+                                {selectedSiklus?.is_active ? (
+                                    <CalendarDays className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                ) : (
+                                    <History className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                                )}
+                            </div>
+
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-medium text-slate-400 uppercase">
+                                    {selectedSiklus?.is_active
+                                        ? 'Siklus Aktif'
+                                        : 'Siklus Terpilih'}
+                                </p>
+                                <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                    {selectedSiklus?.title ??
+                                        'Belum ada siklus'}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -514,7 +559,9 @@ export default function SaranPerbaikan({
                     </h2>
 
                     <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
-                        Belum ada data outsourcing untuk jabatan yang dipilih.
+                        {selectedSiklus
+                            ? `Belum ada umpan balik untuk ${selectedSiklus.title} dan jabatan yang dipilih.`
+                            : 'Belum ada siklus evaluasi yang tersedia.'}
                     </p>
                 </section>
             )}
