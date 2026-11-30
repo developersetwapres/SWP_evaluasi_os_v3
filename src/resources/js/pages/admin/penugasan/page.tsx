@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { store } from '@/routes/penugasan';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import type { AssignmentEvaluator, PenugasanPeer } from '@/types';
 import { Separator } from '@radix-ui/react-separator';
 import {
@@ -137,6 +137,11 @@ export default function PeerAssignment({
     outsourcing,
     evaluators,
 }: initialData) {
+    const { adminSikluses, adminSelectedSiklusId } = usePage().props;
+    const selectedSiklus = adminSikluses.find(
+        (siklus) => String(siklus.id) === adminSelectedSiklusId,
+    );
+    const canManageAssignments = selectedSiklus?.is_active ?? false;
     const [searchTerm, setSearchTerm] = useState('');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState<{
@@ -220,8 +225,9 @@ export default function PeerAssignment({
                         Penugasan Evaluator
                     </CardTitle>
                     <CardDescription className="text-indigo-100">
-                        Tetapkan rekan kerja sebagai evaluator peer untuk setiap
-                        karyawan yang dievaluasi.
+                        {canManageAssignments
+                            ? 'Tetapkan rekan kerja sebagai evaluator peer untuk setiap karyawan yang dievaluasi.'
+                            : `Menampilkan penugasan dari ${selectedSiklus?.title ?? 'siklus terpilih'} dalam mode riwayat. Penugasan hanya dapat diubah pada siklus aktif.`}
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -369,6 +375,14 @@ export default function PeerAssignment({
                                                                     Evaluator
                                                                 </h4>
                                                                 <Button
+                                                                    disabled={
+                                                                        !canManageAssignments
+                                                                    }
+                                                                    title={
+                                                                        canManageAssignments
+                                                                            ? undefined
+                                                                            : 'Penugasan hanya dapat diubah pada siklus aktif.'
+                                                                    }
                                                                     onClick={() => {
                                                                         setSelectedEmployee(
                                                                             {

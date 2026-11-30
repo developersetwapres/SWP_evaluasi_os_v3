@@ -1,6 +1,6 @@
 'use client';
 
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     BriefcaseBusiness,
     CalendarDays,
@@ -307,9 +307,8 @@ export default function SaranPerbaikan({
     Outsourcings = [],
     allJabatan = [],
     selectedJabatanId: initialSelectedJabatanId,
-    sikluses = [],
-    selectedSiklusId: initialSelectedSiklusId,
 }: SaranPerbaikanPageProps) {
+    const { adminSikluses, adminSelectedSiklusId } = usePage().props;
     const [isLoading, setIsLoading] = useState(false);
 
     const positions = useMemo(() => {
@@ -345,8 +344,6 @@ export default function SaranPerbaikan({
 
     const selectedJabatanId =
         initialSelectedJabatanId ?? positions?.[0]?.value ?? '';
-    const selectedSiklusId = initialSelectedSiklusId ?? '';
-
     const entries = useMemo<PersonEntry[]>(() => {
         if (!Array.isArray(Outsourcings)) {
             return [];
@@ -373,33 +370,30 @@ export default function SaranPerbaikan({
     const selectedJabatanLabel =
         positions.find((position) => position.value === selectedJabatanId)
             ?.label || 'Semua Jabatan';
-    const selectedSiklus = sikluses.find(
-        (siklus) => String(siklus.id) === selectedSiklusId,
+    const selectedSiklus = adminSikluses.find(
+        (siklus) => String(siklus.id) === adminSelectedSiklusId,
     );
 
-    const visitWithFilters = (filters: {
-        jabatan_id: string;
-        siklus_id: string;
-    }) => {
+    const visitWithFilters = (filters: { jabatan_id: string }) => {
         setIsLoading(true);
-        router.visit(saranEvaluator({ query: filters }), {
-            onFinish: () => {
-                setIsLoading(false);
+        router.visit(
+            saranEvaluator({
+                query: {
+                    ...filters,
+                    siklus_id: adminSelectedSiklusId,
+                },
+            }),
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     const handleJabatanChange = (jabatanId: string) => {
         visitWithFilters({
             jabatan_id: jabatanId,
-            siklus_id: selectedSiklusId,
-        });
-    };
-
-    const handleSiklusChange = (siklusId: string) => {
-        visitWithFilters({
-            jabatan_id: selectedJabatanId,
-            siklus_id: siklusId,
         });
     };
 
@@ -441,7 +435,9 @@ export default function SaranPerbaikan({
                         >
                             <Link
                                 href={exportSaranEvaluator({
-                                    query: { siklus_id: selectedSiklusId },
+                                    query: {
+                                        siklus_id: adminSelectedSiklusId,
+                                    },
                                 })}
                             >
                                 <FileSpreadsheet className="h-4 w-4" />
@@ -473,40 +469,7 @@ export default function SaranPerbaikan({
             </section>
 
             <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-950">
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
-                    <div className="w-full">
-                        <label className="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                            Riwayat Siklus
-                        </label>
-
-                        <div className="flex items-center gap-2">
-                            <Select
-                                value={selectedSiklusId}
-                                onValueChange={handleSiklusChange}
-                                disabled={sikluses.length === 0 || isLoading}
-                            >
-                                <SelectTrigger className="h-11 w-full rounded-xl border-slate-200 bg-slate-50/80 px-3.5 shadow-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-900">
-                                    <SelectValue placeholder="Pilih siklus evaluasi" />
-                                </SelectTrigger>
-
-                                <SelectContent>
-                                    {sikluses.map((siklus) => (
-                                        <SelectItem
-                                            key={siklus.id}
-                                            value={String(siklus.id)}
-                                        >
-                                            {siklus.title}
-                                            {siklus.is_active ? ' (Aktif)' : ''}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            {isLoading && (
-                                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                            )}
-                        </div>
-                    </div>
-
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                     <div className="w-full">
                         <label className="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                             Pilih Jabatan
@@ -533,6 +496,9 @@ export default function SaranPerbaikan({
                                     ))}
                                 </SelectContent>
                             </Select>
+                            {isLoading && (
+                                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                            )}
                         </div>
                     </div>
 

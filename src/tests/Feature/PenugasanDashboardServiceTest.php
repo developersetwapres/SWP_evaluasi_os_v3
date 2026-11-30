@@ -123,8 +123,8 @@ function createPenugasanDashboardScenario(): array
     return [$operator, $administrator, $evaluatorUser, $penugasan, $outsourcing];
 }
 
-it('shows feedback only from the selected siklus', function (): void {
-    [$operator, , , $activePenugasan, $outsourcing] = createPenugasanDashboardScenario();
+it('uses the globally selected siklus across operator dashboards', function (): void {
+    [$operator, $administrator, , $activePenugasan, $outsourcing] = createPenugasanDashboardScenario();
 
     $historySiklus = Siklus::forceCreate([
         'uuid' => (string) Str::uuid(),
@@ -145,8 +145,51 @@ it('shows feedback only from the selected siklus', function (): void {
         'catatan' => 'Masukan siklus lampau.',
     ]);
 
-    $this
-        ->actingAs($operator)
+    $operatorSession = $this->actingAs($operator);
+
+    $operatorSession
+        ->get(route('dashboard', ['siklus_id' => $historySiklus->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/rekaphasil/page')
+            ->has('adminSikluses', 2)
+            ->where('adminSelectedSiklusId', (string) $historySiklus->id)
+            ->where('evaluationResults.0.evaluatorScores.0.notes', 'Masukan siklus lampau.')
+        );
+
+    $operatorSession
+        ->get(route('os.ranking', [
+            'jabatan_id' => $outsourcing->jabatan_id,
+            'siklus_id' => $historySiklus->id,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/ranking/page')
+            ->where('adminSelectedSiklusId', (string) $historySiklus->id)
+            ->where('outsourcingData.0.ranking.0.nama', 'Outsourcing Satu')
+        );
+
+    $operatorSession
+        ->get(route('penugasan.index', ['siklus_id' => $historySiklus->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/penugasan/page')
+            ->where('adminSelectedSiklusId', (string) $historySiklus->id)
+            ->where('outsourcing.0.evaluators.atasan.name', 'Evaluator Satu')
+        );
+
+    $this->actingAs($administrator)
+        ->get(route('penugasan.statuspenilaian', [
+            'siklus_id' => $historySiklus->id,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/statuspenilaian/page')
+            ->where('adminSelectedSiklusId', (string) $historySiklus->id)
+            ->where('byEvaluators.0.status', 'completed')
+        );
+
+    $this->actingAs($operator)
         ->get(route('os.saranEvaluator', [
             'jabatan_id' => $outsourcing->jabatan_id,
             'siklus_id' => $historySiklus->id,
@@ -154,9 +197,21 @@ it('shows feedback only from the selected siklus', function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('admin/saranperbaikan/page')
-            ->where('selectedSiklusId', (string) $historySiklus->id)
+            ->where('adminSelectedSiklusId', (string) $historySiklus->id)
             ->where('Outsourcings.0.evaluators.0.penugasan.0.catatan', 'Masukan siklus lampau.')
             ->has('Outsourcings.0.evaluators.0.penugasan', 1)
+        );
+
+    $this->actingAs($operator)
+        ->get(route('os.exportMentahan', [
+            'siklus_id' => $historySiklus->id,
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('exportexcel/exportToExcelMentahan')
+            ->where('evaluationResults.0.penugasan.0.outsourcing', 'Outsourcing Satu')
+            ->has('evaluationResults', 1)
+            ->has('evaluationResults.0.penugasan', 1)
         );
 });
 

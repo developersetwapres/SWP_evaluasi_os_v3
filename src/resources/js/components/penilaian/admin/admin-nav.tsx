@@ -1,11 +1,5 @@
 'use client';
 
-import { index as indexPenugasan } from '@/actions/App/Http/Controllers/PenugasanController';
-import { cn } from '@/lib/utils';
-import { dashboard } from '@/routes';
-import { ranking, saranEvaluator } from '@/routes/os';
-import { statuspenilaian } from '@/routes/penugasan';
-import { index as userIndex } from '@/routes/user';
 import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
@@ -15,33 +9,49 @@ import {
     UserCog,
     UsersRound,
 } from 'lucide-react';
+import { index as indexPenugasan } from '@/actions/App/Http/Controllers/PenugasanController';
+import { cn } from '@/lib/utils';
+import { dashboard } from '@/routes';
+import { ranking, saranEvaluator } from '@/routes/os';
+import { statuspenilaian } from '@/routes/penugasan';
+import { index as userIndex } from '@/routes/user';
 
 export function AdminNav() {
     const { url } = usePage();
+    const { adminSelectedSiklusId } = usePage().props;
+    const withSelectedSiklus = (href: string) => {
+        if (!adminSelectedSiklusId) {
+            return href;
+        }
+
+        const separator = href.includes('?') ? '&' : '?';
+
+        return `${href}${separator}siklus_id=${encodeURIComponent(adminSelectedSiklusId)}`;
+    };
 
     const navItems = [
         {
-            href: dashboard.url(),
+            href: withSelectedSiklus(dashboard.url()),
             label: 'Rekap Hasil',
             icon: BarChart3,
         },
         {
-            href: ranking.url(),
+            href: withSelectedSiklus(ranking.url()),
             label: 'Ranking Skor',
             icon: Trophy,
         },
         {
-            href: saranEvaluator.url(),
+            href: withSelectedSiklus(saranEvaluator.url()),
             label: 'Saran Evaluator',
             icon: MessageSquareText,
         },
         {
-            href: indexPenugasan.url(),
+            href: withSelectedSiklus(indexPenugasan.url()),
             label: 'Penugasan Peer',
             icon: UsersRound,
         },
         {
-            href: statuspenilaian.url(),
+            href: withSelectedSiklus(statuspenilaian.url()),
             label: 'Status Penilaian',
             icon: ClipboardCheck,
         },
@@ -56,8 +66,9 @@ export function AdminNav() {
         <nav className={`grid h-12 w-full grid-cols-6 rounded-lg bg-muted p-1`}>
             {navItems.map((item) => {
                 const Icon = item.icon;
-                const pathname = url; // mirip usePathname()
-                const isActive = pathname === item.href;
+                const pathname = url.split('?')[0];
+                const itemPathname = item.href.split('?')[0];
+                const isActive = pathname === itemPathname;
 
                 return (
                     <Link

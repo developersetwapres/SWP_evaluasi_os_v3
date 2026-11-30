@@ -18,6 +18,7 @@ use App\Models\Siklus;
 use App\Services\Penilaian\EvaluationEngineService;
 use App\Services\Penilaian\SaranPerbaikanEvaluatorService;
 use App\Services\Penugasan\PenugasanDashboardService;
+use App\Services\SiklusSelectionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,15 +32,22 @@ class PenugasanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(PenugasanDashboardService $service): Response
+    public function index(
+        PenugasanDashboardService $service,
+        SiklusSelectionService $siklusSelection,
+        Request $request
+    ): Response
     {
-        $siklus = $service->activeSiklus();
+        $request->validate([
+            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+        ]);
+        $siklus = $siklusSelection->selected($request);
 
         if (! $siklus) {
             return Inertia::render('admin/penugasan/page', [
                 'outsourcing' => [],
                 'evaluators' => [],
-                'message' => 'Tidak ada siklus aktif',
+                'message' => 'Tidak ada siklus tersedia',
             ]);
         }
 
@@ -325,32 +333,57 @@ class PenugasanController extends Controller
         return Inertia::render('evaluator/page', $data);
     }
 
-    public function byOutsourcings(PenugasanDashboardService $service): Response
+    public function byOutsourcings(
+        PenugasanDashboardService $service,
+        SiklusSelectionService $siklusSelection,
+        Request $request
+    ): Response
     {
+        $request->validate([
+            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+        ]);
+
         return Inertia::render('admin/statuspenilaian/ETXpenilaianByOutsourcing', [
             'outsourcings' => StatusPenilaianByOutsourcingResource::collection(
-                $service->statusByOutsourcings()
+                $service->statusByOutsourcings($siklusSelection->selected($request)?->id)
             )->resolve(),
         ]);
     }
 
-    public function byEvaluators(PenugasanDashboardService $service): Response
+    public function byEvaluators(
+        PenugasanDashboardService $service,
+        SiklusSelectionService $siklusSelection,
+        Request $request
+    ): Response
     {
+        $request->validate([
+            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+        ]);
+
         return Inertia::render('admin/statuspenilaian/ETXpenilaianByEvaluator', [
             'evaluators' => StatusPenilaianByEvaluatorResource::collection(
-                $service->statusByEvaluators()
+                $service->statusByEvaluators($siklusSelection->selected($request)?->id)
             )->resolve(),
         ]);
     }
 
-    public function statusPenilaian(PenugasanDashboardService $service): Response
+    public function statusPenilaian(
+        PenugasanDashboardService $service,
+        SiklusSelectionService $siklusSelection,
+        Request $request
+    ): Response
     {
+        $request->validate([
+            'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
+        ]);
+        $siklusId = $siklusSelection->selected($request)?->id;
+
         $data = [
             'byOutsourcings' => StatusPenilaianByOutsourcingResource::collection(
-                $service->statusByOutsourcings()
+                $service->statusByOutsourcings($siklusId)
             )->resolve(),
             'byEvaluators' => StatusPenilaianByEvaluatorResource::collection(
-                $service->statusByEvaluators()
+                $service->statusByEvaluators($siklusId)
             )->resolve(),
         ];
 
@@ -371,9 +404,10 @@ class PenugasanController extends Controller
 
     public function saranPerbaikan(
         SaranPerbaikanEvaluatorService $service,
-        Request $request
+        Request $request,
+        SiklusSelectionService $siklusSelection
     ): Response {
-        $filters = $request->validate([
+        $request->validate([
             'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
             'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
         ]);
@@ -382,14 +416,7 @@ class PenugasanController extends Controller
             ? $request->integer('jabatan_id')
             : Jabatan::where('kode_jabatan', 'DESAINER_GRAFIS')->value('id');
 
-        $sikluses = Siklus::query()
-            ->select(['id', 'title', 'tanggal_mulai', 'tanggal_selesai', 'is_active'])
-            ->orderByDesc('id')
-            ->get();
-        $activeSiklusId = $sikluses->firstWhere('is_active', true)?->id;
-        $siklusId = isset($filters['siklus_id'])
-            ? (int) $filters['siklus_id']
-            : ($activeSiklusId ?? $sikluses->first()?->id);
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         $data = [
             'Outsourcings' => $service->saran($jabatanId, $siklusId),
@@ -400,8 +427,6 @@ class PenugasanController extends Controller
                 ->get(),
 
             'selectedJabatanId' => (string) $jabatanId,
-            'sikluses' => $sikluses,
-            'selectedSiklusId' => (string) ($siklusId ?? ''),
         ];
 
         return Inertia::render('admin/saranperbaikan/page', $data);
@@ -409,14 +434,13 @@ class PenugasanController extends Controller
 
     public function exportSaranPerbaikan(
         SaranPerbaikanEvaluatorService $service,
-        Request $request
+        Request $request,
+        SiklusSelectionService $siklusSelection
     ): Response {
-        $filters = $request->validate([
+        $request->validate([
             'siklus_id' => ['nullable', 'integer', 'exists:sikluses,id'],
         ]);
-        $siklusId = isset($filters['siklus_id'])
-            ? (int) $filters['siklus_id']
-            : Siklus::query()->where('is_active', true)->value('id');
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         return Inertia::render('exportexcel/exportSaranPerbaikan', [
             'outsourcings' => $service->saran(null, $siklusId),

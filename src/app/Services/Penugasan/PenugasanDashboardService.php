@@ -70,8 +70,10 @@ class PenugasanDashboardService
             ->get();
     }
 
-    public function statusByOutsourcings(): Collection
+    public function statusByOutsourcings(?int $siklusId = null): Collection
     {
+        $siklusId ??= $this->activeSiklus()?->id;
+
         return Outsourcing::query()
             ->select(['id', 'uuid', 'name', 'image', 'jabatan_id', 'is_active'])
             ->where('is_active', true)
@@ -79,7 +81,7 @@ class PenugasanDashboardService
                 'jabatan:id,nama_jabatan',
                 'penugasan' => fn ($query) => $query
                     ->select(['id', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'status'])
-                    ->whereHas('siklus', fn ($siklus) => $siklus->where('is_active', true))
+                    ->where('siklus_id', $siklusId)
                     ->with([
                         'evaluators' => fn ($evaluatorQuery) => $evaluatorQuery
                             ->select(['id', 'email', 'userable_id', 'userable_type', 'nip']),
@@ -95,11 +97,13 @@ class PenugasanDashboardService
             ->get();
     }
 
-    public function statusByEvaluators(): Collection
+    public function statusByEvaluators(?int $siklusId = null): Collection
     {
+        $siklusId ??= $this->activeSiklus()?->id;
+
         return Penugasan::query()
             ->select(['id', 'siklus_id', 'status', 'outsourcing_id', 'penilai_id', 'tipe_penilai'])
-            ->whereHas('siklus', fn ($query) => $query->where('is_active', true))
+            ->where('siklus_id', $siklusId)
             ->with([
                 'outsourcings:id,name,uuid,image,jabatan_id,nip',
                 'outsourcings.jabatan:id,nama_jabatan',

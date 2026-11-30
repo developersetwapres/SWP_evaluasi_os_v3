@@ -161,7 +161,17 @@ class EvaluationEngineService
      */
     public function buildExportRows(): array
     {
-        return Penugasan::with([
+        return $this->buildExportRowsForSelection(null, false);
+    }
+
+    public function buildExportRowsForSiklus(?int $siklusId): array
+    {
+        return $this->buildExportRowsForSelection($siklusId, true);
+    }
+
+    private function buildExportRowsForSelection(?int $siklusId, bool $filterBySiklus): array
+    {
+        return Penugasan::query()->with([
             'outsourcings:id,uuid,name,jabatan_id',
             'outsourcings.jabatan:id,nama_jabatan,kelompok_jabatan_id',
             'outsourcings.jabatan.kelompokJabatan:id,nama_kelompok',
@@ -173,6 +183,7 @@ class EvaluationEngineService
             'penilaian.indikator:id,title,pilar_id',
             'penilaian.indikator.pilar:id,title',
         ])
+            ->when($filterBySiklus, fn ($query) => $query->where('siklus_id', $siklusId))
             ->get()
             ->groupBy(function ($penugasan) {
                 return $penugasan->outsourcings?->jabatan?->kelompokJabatan?->nama_kelompok
@@ -455,7 +466,7 @@ class EvaluationEngineService
         $result = [];
 
         foreach ($outsourcings as $outsourcing) {
-            $penugasan = $outsourcing->penugasanAktif;
+            $penugasan = $outsourcing->penugasan;
 
             if (!$penugasan || $penugasan->isEmpty()) {
                 continue;

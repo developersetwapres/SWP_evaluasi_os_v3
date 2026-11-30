@@ -12,6 +12,12 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            adminSikluses: Array<{
+                id: number;
+                title: string;
+                is_active: boolean;
+            }>;
+            adminSelectedSiklusId: string;
             sidebarOpen: boolean;
             flash: {
                 pathTemp: string | null;

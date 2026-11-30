@@ -23,7 +23,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Download, FileSpreadsheet, User, Users2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type {
@@ -37,6 +37,7 @@ export default function StatusPenilaian({
     byOutsourcings,
     byEvaluators,
 }: StatusPenilaianPageProps) {
+    const { adminSelectedSiklusId } = usePage().props;
     const [evaluatorFilter, setEvaluatorFilter] = useState<
         'all' | 'completed' | 'incomplete'
     >('all');
@@ -99,7 +100,12 @@ export default function StatusPenilaian({
                         <div className="flex gap-2 md:justify-end">
                             <Link
                                 className="flex items-center gap-2 rounded-md bg-green-800 px-4 py-1.5 text-sm text-white hover:bg-green-900"
-                                href={evaluators.url()}
+                                href={evaluators.url({
+                                    query: {
+                                        siklus_id:
+                                            adminSelectedSiklusId || null,
+                                    },
+                                })}
                             >
                                 <FileSpreadsheet className="h-4 w-4" />
                                 <span>Export by Evaluator</span>
@@ -107,7 +113,12 @@ export default function StatusPenilaian({
 
                             <Link
                                 className="flex items-center gap-2 rounded-md bg-green-800 px-4 py-1.5 text-sm text-white hover:bg-green-900"
-                                href={outsourcings.url()}
+                                href={outsourcings.url({
+                                    query: {
+                                        siklus_id:
+                                            adminSelectedSiklusId || null,
+                                    },
+                                })}
                             >
                                 <FileSpreadsheet className="h-4 w-4" />
                                 <span>Export by Outsourcing</span>
