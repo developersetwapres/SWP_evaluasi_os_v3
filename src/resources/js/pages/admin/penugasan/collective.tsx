@@ -20,7 +20,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { AssignmentEvaluator, PenugasanPeer } from '@/types';
-import { collective } from '@/routes/penugasan';
+import { collective, collectiveAssigned } from '@/routes/penugasan';
 
 type Props = {
     evaluators: AssignmentEvaluator[];
@@ -31,6 +31,9 @@ type Props = {
     }[];
     jabatans: { id: number; nama_jabatan: string }[];
     selectedJabatanId: number | null;
+    savedAssignment: {
+        count: number;
+    } | null;
 };
 
 export default function CollectivePeerAssignment({
@@ -39,6 +42,7 @@ export default function CollectivePeerAssignment({
     types,
     jabatans,
     selectedJabatanId,
+    savedAssignment,
 }: Props) {
     const { adminSelectedSiklusUuid } = usePage().props;
     const [evaluator, setEvaluator] = useState('');
@@ -61,6 +65,7 @@ export default function CollectivePeerAssignment({
             ),
         [outsourcing, search],
     );
+
     const matchingEvaluators = useMemo(
         () =>
             evaluators.filter((item) =>
@@ -70,15 +75,36 @@ export default function CollectivePeerAssignment({
             ),
         [evaluators, evaluatorSearch],
     );
+
     const selectedEvaluator = evaluators.find(
         (item) => item.uuid === evaluator,
     );
+
+    const refreshSavedCount = (
+        evaluatorUuid: string,
+        evaluatorType: string,
+    ) => {
+        router.get(
+            collective.url(),
+            {
+                siklus_uuid: adminSelectedSiklusUuid,
+                jabatan_id: jabatan || undefined,
+                evaluator_uuid: evaluatorUuid || undefined,
+                tipe_penilai: evaluatorType || undefined,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                only: ['savedAssignment'],
+            },
+        );
+    };
 
     const changeJabatan = (value: string) => {
         setJabatan(value);
         setSelected([]);
         router.get(
-            '/dashboard/penugasan-peer-kolektif',
+            collective.url(),
             {
                 siklus_uuid: adminSelectedSiklusUuid,
                 jabatan_id: value || undefined,
@@ -172,7 +198,13 @@ export default function CollectivePeerAssignment({
                             <label className="text-sm font-medium">
                                 Tipe Penilai
                             </label>
-                            <Select value={type} onValueChange={setType}>
+                            <Select
+                                value={type}
+                                onValueChange={(value) => {
+                                    setType(value);
+                                    refreshSavedCount(evaluator, value);
+                                }}
+                            >
                                 <SelectTrigger>
                                     <SelectValue placeholder="Pilih tipe penilai" />
                                 </SelectTrigger>
@@ -189,6 +221,33 @@ export default function CollectivePeerAssignment({
                             </Select>
                         </div>
 
+                        {evaluator && type && savedAssignment?.count != 0 && (
+                            <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50 pb-3 shadow-sm">
+                                <CardContent className="px-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="text-sm font-semibold text-indigo-950">
+                                            Penugasan tersimpan
+                                        </div>
+                                        <UsersRound className="h-10 w-10 text-indigo-600" />
+                                    </div>
+                                    <div className="flex items-end gap-2">
+                                        <span className="text-5xl font-bold text-indigo-950">
+                                            {savedAssignment?.count}
+                                        </span>
+                                        <span className="pb-1 text-sm text-indigo-800">
+                                            OS ditugaskan
+                                        </span>
+                                    </div>
+
+                                    <a
+                                        className="mt-1 flex justify-end text-sm font-semibold text-indigo-700 underline-offset-4 hover:underline"
+                                        href={`${collectiveAssigned.url()}/?siklus_uuid=${encodeURIComponent(adminSelectedSiklusUuid ?? '')}&evaluator_uuid=${encodeURIComponent(evaluator)}&tipe_penilai=${encodeURIComponent(type)}`}
+                                    >
+                                        Lihat daftar outsourcing →
+                                    </a>
+                                </CardContent>
+                            </Card>
+                        )}
                         <div className="rounded-lg bg-muted/60 p-4">
                             <div className="flex items-center gap-2 font-medium">
                                 <UsersRound className="h-4 w-4" />
@@ -248,7 +307,9 @@ export default function CollectivePeerAssignment({
                                         side="bottom"
                                         align="center"
                                     >
-                                        <SelectItem value="all">Semua Jabatan</SelectItem>
+                                        <SelectItem value="all">
+                                            Semua Jabatan
+                                        </SelectItem>
                                         {jabatans.map((item) => (
                                             <SelectItem
                                                 key={item.id}
@@ -305,16 +366,34 @@ export default function CollectivePeerAssignment({
 
                                     <div className="flex min-w-0 flex-1 items-center gap-2">
                                         <div className="min-w-0 flex-1">
-                                            <div className="truncate text-sm font-medium">{os.name}</div>
-                                            <div className="truncate text-xs text-muted-foreground">{os.biro || 'Unit tidak diketahui'} · {os.nama_jabatan}</div>
+                                            <div className="truncate text-sm font-medium">
+                                                {os.name}
+                                            </div>
+                                            <div className="truncate text-xs text-muted-foreground">
+                                                {os.biro ||
+                                                    'Unit tidak diketahui'}{' '}
+                                                · {os.nama_jabatan}
+                                            </div>
                                         </div>
                                     </div>
-                                    {type && os.evaluators?.[type as keyof typeof os.evaluators]?.name ? (
-                                        <span className="max-w-52 shrink-0 truncate rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700" title={`Evaluator ${os.evaluators[type as keyof typeof os.evaluators].name}`}>
-                                            {os.evaluators[type as keyof typeof os.evaluators].name}
+                                    {type &&
+                                    os.evaluators?.[
+                                        type as keyof typeof os.evaluators
+                                    ]?.name ? (
+                                        <span
+                                            className="max-w-52 shrink-0 truncate rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
+                                            title={`Evaluator ${os.evaluators[type as keyof typeof os.evaluators].name}`}
+                                        >
+                                            {
+                                                os.evaluators[
+                                                    type as keyof typeof os.evaluators
+                                                ].name
+                                            }
                                         </span>
                                     ) : type ? (
-                                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Belum ditugaskan</span>
+                                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                                            Belum ditugaskan
+                                        </span>
                                     ) : null}
                                     {selected.includes(os.uuid) && (
                                         <Check className="h-4 w-4 text-primary" />
@@ -366,6 +445,7 @@ export default function CollectivePeerAssignment({
                                     className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left hover:bg-muted"
                                     onClick={() => {
                                         setEvaluator(item.uuid);
+                                        refreshSavedCount(item.uuid, type);
                                         setEvaluatorDialog(false);
                                         setEvaluatorSearch('');
                                     }}

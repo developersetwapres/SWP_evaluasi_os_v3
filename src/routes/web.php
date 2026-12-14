@@ -31,6 +31,7 @@ Route::middleware(['auth', 'verified', 'role:operator'])->group(function () {
 
     Route::get('/dashboard/penugasan-peer', [PenugasanController::class, 'index'])->name('penugasan.index');
     Route::get('/dashboard/penugasan-peer-kolektif', [PenugasanController::class, 'collective'])->name('penugasan.collective');
+    Route::get('/dashboard/penugasan-peer-kolektif/daftar', [PenugasanController::class, 'collectiveAssigned'])->name('penugasan.collectiveAssigned');
     Route::post('/dashboard/penugasan-peer-kolektif', [PenugasanController::class, 'storeCollective'])->name('penugasan.collective.store');
     Route::post('/dashboard/penugasan-peer/store/{outsourcing:uuid}', [PenugasanController::class, 'store'])->name('penugasan.store');
     Route::get('/dashboard/saran-perbaikan-outsourcing/export', [PenugasanController::class, 'exportSaranPerbaikan'])->name('os.exportSaranEvaluator');

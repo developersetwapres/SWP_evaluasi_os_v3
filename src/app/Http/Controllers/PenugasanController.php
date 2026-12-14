@@ -34,6 +34,8 @@ class PenugasanController extends Controller
         $filters = $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
             'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
+            'evaluator_uuid' => ['nullable', 'uuid', 'exists:master_pegawais,uuid'],
+            'tipe_penilai' => ['nullable', 'in:atasan,penerima_layanan1,penerima_layanan2'],
         ]);
         $siklus = $siklusSelection->selected($request);
         $jabatans = Jabatan::query()->select(['id', 'nama_jabatan'])->whereNot('kode_jabatan', 'UMUM')->orderBy('nama_jabatan')->get();
@@ -60,9 +62,55 @@ class PenugasanController extends Controller
             'types' => $tipePenilai,
             'jabatans' => $jabatans,
             'selectedJabatanId' => $jabatanId,
+            'savedAssignment' => null,
+            'selectedEvaluatorInfo' => null,
         ];
 
+        if (! empty($filters['evaluator_uuid']) && ! empty($filters['tipe_penilai']) && $siklus) {
+            $pegawai = MasterPegawai::query()->where('uuid', $filters['evaluator_uuid'])->with('user', 'biro')->first();
+            if ($pegawai?->user) {
+                $assignments = Penugasan::query()->where('siklus_id', $siklus->id)->where('penilai_id', $pegawai->user->id)->where('tipe_penilai', $filters['tipe_penilai']);
+
+                $data['savedAssignment'] = [
+                    'count' => (clone $assignments)->count(),
+                ];
+            }
+        }
+
         return Inertia::render('admin/penugasan/collective', $data);
+    }
+
+    public function collectiveAssigned(Request $request): Response
+    {
+        $filters = $request->validate([
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
+            'evaluator_uuid' => ['required', 'uuid', 'exists:master_pegawais,uuid'],
+            'tipe_penilai' => ['required', 'in:atasan,penerima_layanan1,penerima_layanan2'],
+        ]);
+        $siklus = app(SiklusSelectionService::class)->selected($request);
+        $pegawai = MasterPegawai::query()->where('uuid', $filters['evaluator_uuid'])->with('user', 'biro')->firstOrFail();
+        $assignments = $siklus && $pegawai->user
+            ? Penugasan::query()
+            ->with(['outsourcings.jabatan', 'outsourcings.biro'])
+            ->where('siklus_id', $siklus->id)
+            ->where('penilai_id', $pegawai->user->id)
+            ->where('tipe_penilai', $filters['tipe_penilai'])
+            ->get()
+            : collect();
+
+        $data = [
+            'evaluator' => ['name' => $pegawai->name, 'jabatan' => $pegawai->jabatan, 'unit' => $pegawai->biro?->nama_biro],
+            'type' => $filters['tipe_penilai'],
+            'outsourcing' => $assignments->map(fn(Penugasan $item) => [
+                'uuid' => $item->outsourcings?->uuid,
+                'name' => $item->outsourcings?->name,
+                'jabatan' => $item->outsourcings?->jabatan?->nama_jabatan,
+                'unit' => $item->outsourcings?->biro?->nama_biro,
+                'status' => $item->status,
+            ])->values(),
+        ];
+
+        return Inertia::render('admin/penugasan/collective-assigned', $data);
     }
 
     public function storeCollective(Request $request, SiklusSelectionService $siklusSelection): RedirectResponse
