@@ -40,6 +40,8 @@ class PenugasanController extends Controller
     {
         $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
+            'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
+            'kode_biro' => ['nullable', 'string', 'exists:biros,kode_biro'],
         ]);
         $siklus = $siklusSelection->selected($request);
 
@@ -53,11 +55,14 @@ class PenugasanController extends Controller
 
         $data = [
             'outsourcing' => PenugasanAssignmentOutsourcingResource::collection(
-                $service->assignmentOutsourcings($siklus)
+                $service->assignmentOutsourcings($siklus, $request->integer('jabatan_id') ?: null, $request->string('kode_biro')->toString() ?: null)
             )->resolve(),
             'evaluators' => EvaluatorOptionResource::collection(
                 $service->evaluatorOptions()
             )->resolve(),
+            ...$service->assignmentFilters(),
+            'selectedJabatanId' => $request->input('jabatan_id', ''),
+            'selectedKodeBiro' => $request->input('kode_biro', ''),
         ];
 
         return Inertia::render('admin/penugasan/page', $data);
