@@ -37,7 +37,7 @@ class PenugasanController extends Controller
         ]);
         $siklus = $siklusSelection->selected($request);
         $jabatans = Jabatan::query()->select(['id', 'nama_jabatan'])->whereNot('kode_jabatan', 'UMUM')->orderBy('nama_jabatan')->get();
-        $jabatanId = $filters['jabatan_id'] ?? Jabatan::query()->where('kode_jabatan', 'PENGEMUDI')->value('id');
+        $jabatanId = $filters['jabatan_id'] ?? null;
 
         $tipePenilai = [
             [
