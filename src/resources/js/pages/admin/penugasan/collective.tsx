@@ -303,15 +303,18 @@ export default function CollectivePeerAssignment({
                                     />
 
                                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                                        <div className="truncate text-sm font-medium">
-                                            {os.name}
-                                        </div>
-                                        <span>|</span>
-                                        <div className="truncate text-xs text-muted-foreground">
-                                            {os.biro || 'Unit tidak diketahui'}{' '}
-                                            · {os.nama_jabatan}
+                                        <div className="min-w-0 flex-1">
+                                            <div className="truncate text-sm font-medium">{os.name}</div>
+                                            <div className="truncate text-xs text-muted-foreground">{os.biro || 'Unit tidak diketahui'} · {os.nama_jabatan}</div>
                                         </div>
                                     </div>
+                                    {type && os.evaluators?.[type as keyof typeof os.evaluators]?.name ? (
+                                        <span className="max-w-52 shrink-0 truncate rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700" title={`Evaluator ${os.evaluators[type as keyof typeof os.evaluators].name}`}>
+                                            {os.evaluators[type as keyof typeof os.evaluators].name}
+                                        </span>
+                                    ) : type ? (
+                                        <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Belum ditugaskan</span>
+                                    ) : null}
                                     {selected.includes(os.uuid) && (
                                         <Check className="h-4 w-4 text-primary" />
                                     )}
