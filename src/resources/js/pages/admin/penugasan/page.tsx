@@ -36,10 +36,15 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface initialData {
     evaluators: AssignmentEvaluator[];
     outsourcing: PenugasanPeer[];
+    jabatans?: { id: number; nama_jabatan: string }[];
+    units?: { kode_biro: string; nama_biro: string }[];
+    selectedJabatanId?: string | number;
+    selectedKodeBiro?: string;
 }
 
 interface SearchableSelectProps {
@@ -136,6 +141,10 @@ function SearchableSelect({
 export default function PeerAssignment({
     outsourcing,
     evaluators,
+    jabatans = [],
+    units = [],
+    selectedJabatanId = '',
+    selectedKodeBiro = '',
 }: initialData) {
     const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
     const selectedSiklus = adminSikluses.find(
@@ -143,6 +152,8 @@ export default function PeerAssignment({
     );
     const canManageAssignments = selectedSiklus?.is_active ?? false;
     const [searchTerm, setSearchTerm] = useState('');
+    const [jabatanFilter, setJabatanFilter] = useState(String(selectedJabatanId));
+    const [unitFilter, setUnitFilter] = useState(selectedKodeBiro);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState<{
         uuid: string;
@@ -163,6 +174,16 @@ export default function PeerAssignment({
             emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             emp?.biro?.toLowerCase().includes(searchTerm.toLowerCase()),
     );
+
+    const applyFilters = (jabatanId: string, kodeBiro: string) => {
+        setJabatanFilter(jabatanId);
+        setUnitFilter(kodeBiro);
+        router.get('/dashboard/penugasan-peer', {
+            siklus_uuid: adminSelectedSiklusUuid || undefined,
+            jabatan_id: jabatanId || undefined,
+            kode_biro: kodeBiro || undefined,
+        }, { preserveState: true, preserveScroll: true, only: ['outsourcing', 'jabatans', 'units', 'selectedJabatanId', 'selectedKodeBiro'] });
+    };
 
     const handleAssignEvaluators = () => {
         if (
@@ -244,6 +265,23 @@ export default function PeerAssignment({
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="pl-10"
                             />
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            <Select value={jabatanFilter || 'all'} onValueChange={(value) => applyFilters(value === 'all' ? '' : value, unitFilter)}>
+                                <SelectTrigger className="w-56"><SelectValue placeholder="Semua Jabatan" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Semua Jabatan</SelectItem>
+                                    {jabatans.map((jabatan) => <SelectItem key={jabatan.id} value={String(jabatan.id)}>{jabatan.nama_jabatan}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <Select value={unitFilter || 'all'} onValueChange={(value) => applyFilters(jabatanFilter, value === 'all' ? '' : value)}>
+                                <SelectTrigger className="w-56"><SelectValue placeholder="Semua Unit Kerja" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Semua Unit Kerja</SelectItem>
+                                    {units.map((unit) => <SelectItem key={unit.kode_biro} value={unit.kode_biro}>{unit.nama_biro}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         <div className="flex items-center gap-4">

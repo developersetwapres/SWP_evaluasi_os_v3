@@ -3,6 +3,8 @@
 namespace App\Services\Penugasan;
 
 use App\Models\MasterPegawai;
+use App\Models\Biro;
+use App\Models\Jabatan;
 use App\Models\Outsourcing;
 use App\Models\Penugasan;
 use App\Models\Siklus;
@@ -19,11 +21,13 @@ class PenugasanDashboardService
             ->first();
     }
 
-    public function assignmentOutsourcings(Siklus $siklus): Collection
+    public function assignmentOutsourcings(Siklus $siklus, ?int $jabatanId = null, ?string $kodeBiro = null): Collection
     {
         return Outsourcing::query()
             ->select(['id', 'uuid', 'image', 'name', 'jabatan_id', 'kode_biro'])
             ->where('is_active', true)
+            ->when($jabatanId, fn ($query) => $query->where('jabatan_id', $jabatanId))
+            ->when($kodeBiro, fn ($query) => $query->where('kode_biro', $kodeBiro))
             ->with([
                 'jabatan:id,nama_jabatan',
                 'biro:kode_biro,nama_biro',
@@ -44,6 +48,17 @@ class PenugasanDashboardService
             ])
             ->orderBy('name')
             ->get();
+    }
+
+    public function assignmentFilters(): array
+    {
+        return [
+            'jabatans' => Jabatan::query()->select(['id', 'nama_jabatan'])
+                ->whereNot('kode_jabatan', 'UMUM')->orderBy('nama_jabatan')->get(),
+            'units' => Biro::query()->select(['kode_biro', 'nama_biro'])
+                ->whereIn('kode_biro', Outsourcing::query()->where('is_active', true)->whereNotNull('kode_biro')->select('kode_biro')->distinct())
+                ->orderBy('nama_biro')->get(),
+        ];
     }
 
     public function evaluatorOptions(): Collection

@@ -51,6 +51,11 @@ export function AdminNav() {
             icon: UsersRound,
         },
         {
+            href: withSelectedSiklus('/dashboard/penugasan-peer-kolektif'),
+            label: 'Peer Kolektif',
+            icon: UsersRound,
+        },
+        {
             href: withSelectedSiklus(statuspenilaian.url()),
             label: 'Status Penilaian',
             icon: ClipboardCheck,
@@ -63,7 +68,7 @@ export function AdminNav() {
     ];
 
     return (
-        <nav className={`grid h-12 w-full grid-cols-6 rounded-lg bg-muted p-1`}>
+        <nav className={`grid h-12 w-full grid-cols-7 rounded-lg bg-muted p-1`}>
             {navItems.map((item) => {
                 const Icon = item.icon;
                 const pathname = url.split('?')[0];
