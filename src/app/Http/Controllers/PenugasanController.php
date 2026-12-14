@@ -29,6 +29,71 @@ use Inertia\Response;
 
 class PenugasanController extends Controller
 {
+    public function collective(PenugasanDashboardService $service, SiklusSelectionService $siklusSelection, Request $request): Response
+    {
+        $filters = $request->validate([
+            'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
+            'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
+        ]);
+        $siklus = $siklusSelection->selected($request);
+        $jabatans = Jabatan::query()->select(['id', 'nama_jabatan'])->whereNot('kode_jabatan', 'UMUM')->orderBy('nama_jabatan')->get();
+        $jabatanId = $filters['jabatan_id'] ?? Jabatan::query()->where('kode_jabatan', 'PENGEMUDI')->value('id');
+
+        $tipePenilai = [
+            [
+                'kode_bobot' => 'penerima_layanan1',
+                'nama_bobot' => 'Penerima Layanan 1',
+            ],
+            [
+                'kode_bobot' => 'penerima_layanan2',
+                'nama_bobot' => 'Penerima Layanan 2',
+            ],
+            [
+                'kode_bobot' => 'atasan',
+                'nama_bobot' => 'Atasan',
+            ],
+        ];
+
+        $data = [
+            'outsourcing' => $siklus ? PenugasanAssignmentOutsourcingResource::collection($service->assignmentOutsourcings($siklus, $jabatanId))->resolve() : [],
+            'evaluators' => EvaluatorOptionResource::collection($service->evaluatorOptions())->resolve(),
+            'types' => $tipePenilai,
+            'jabatans' => $jabatans,
+            'selectedJabatanId' => $jabatanId,
+        ];
+
+        return Inertia::render('admin/penugasan/collective', $data);
+    }
+
+    public function storeCollective(Request $request, SiklusSelectionService $siklusSelection): RedirectResponse
+    {
+        $data = $request->validate([
+            'evaluator_uuid' => ['required', 'uuid', 'exists:master_pegawais,uuid'],
+            'tipe_penilai' => ['required', 'string', 'exists:bobot_skors,kode_bobot'],
+            'outsourcing_uuids' => ['required', 'array', 'min:1'],
+            'outsourcing_uuids.*' => ['required', 'uuid', 'distinct', 'exists:outsourcings,uuid'],
+        ]);
+        $siklus = $siklusSelection->selected($request) ?? Siklus::where('is_active', true)->firstOrFail();
+        $pegawai = MasterPegawai::query()->where('uuid', $data['evaluator_uuid'])->with('user')->firstOrFail();
+        if (! $pegawai->user) {
+            throw ValidationException::withMessages(['evaluator_uuid' => "Evaluator {$pegawai->name} belum memiliki akun."]);
+        }
+        $bobot = BobotSkor::where('kode_bobot', $data['tipe_penilai'])->firstOrFail();
+        $outsourcings = Outsourcing::whereIn('uuid', $data['outsourcing_uuids'])->where('is_active', true)->get();
+        if ($outsourcings->count() !== count($data['outsourcing_uuids'])) {
+            throw ValidationException::withMessages(['outsourcing_uuids' => 'Satu atau lebih OS tidak aktif atau tidak ditemukan.']);
+        }
+        DB::transaction(function () use ($outsourcings, $siklus, $pegawai, $bobot): void {
+            foreach ($outsourcings as $outsourcing) {
+                Penugasan::updateOrCreate(
+                    ['siklus_id' => $siklus->id, 'outsourcing_id' => $outsourcing->id, 'tipe_penilai' => $bobot->kode_bobot],
+                    ['penilai_id' => $pegawai->user->id, 'bobot_skor_id' => $bobot->id],
+                );
+            }
+        });
+        return back()->with('success', 'Penugasan peer kolektif berhasil disimpan.');
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -36,8 +101,7 @@ class PenugasanController extends Controller
         PenugasanDashboardService $service,
         SiklusSelectionService $siklusSelection,
         Request $request
-    ): Response
-    {
+    ): Response {
         $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
             'jabatan_id' => ['nullable', 'integer', 'exists:jabatans,id'],
@@ -342,8 +406,7 @@ class PenugasanController extends Controller
         PenugasanDashboardService $service,
         SiklusSelectionService $siklusSelection,
         Request $request
-    ): Response
-    {
+    ): Response {
         $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
@@ -359,8 +422,7 @@ class PenugasanController extends Controller
         PenugasanDashboardService $service,
         SiklusSelectionService $siklusSelection,
         Request $request
-    ): Response
-    {
+    ): Response {
         $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
@@ -376,8 +438,7 @@ class PenugasanController extends Controller
         PenugasanDashboardService $service,
         SiklusSelectionService $siklusSelection,
         Request $request
-    ): Response
-    {
+    ): Response {
         $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);

@@ -30,6 +30,8 @@ Route::middleware(['auth', 'verified', 'role:operator'])->group(function () {
     Route::get('/dashboard/ranking-skor', [PenilaianController::class, 'ranking'])->name('os.ranking');
 
     Route::get('/dashboard/penugasan-peer', [PenugasanController::class, 'index'])->name('penugasan.index');
+    Route::get('/dashboard/penugasan-peer-kolektif', [PenugasanController::class, 'collective'])->name('penugasan.collective');
+    Route::post('/dashboard/penugasan-peer-kolektif', [PenugasanController::class, 'storeCollective'])->name('penugasan.collective.store');
     Route::post('/dashboard/penugasan-peer/store/{outsourcing:uuid}', [PenugasanController::class, 'store'])->name('penugasan.store');
     Route::get('/dashboard/saran-perbaikan-outsourcing/export', [PenugasanController::class, 'exportSaranPerbaikan'])->name('os.exportSaranEvaluator');
     Route::get('/dashboard/saran-perbaikan-outsourcing', [PenugasanController::class, 'saranPerbaikan'])->name('os.saranEvaluator');
@@ -130,4 +132,4 @@ Route::middleware(['auth', 'verified', 'role:administrator'])->group(function ()
     Route::delete('/dashboard/administrator/bobot-nilai/{bobotSkor}', [BobotSkorController::class, 'destroy'])->name('bobotSkor.destroy');
 });
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';
