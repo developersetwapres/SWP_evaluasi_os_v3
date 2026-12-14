@@ -248,6 +248,7 @@ export default function CollectivePeerAssignment({
                                         side="bottom"
                                         align="center"
                                     >
+                                        <SelectItem value="all">Semua Jabatan</SelectItem>
                                         {jabatans.map((item) => (
                                             <SelectItem
                                                 key={item.id}
