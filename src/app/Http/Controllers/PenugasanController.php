@@ -43,16 +43,16 @@ class PenugasanController extends Controller
 
         $tipePenilai = [
             [
+                'kode_bobot' => 'atasan',
+                'nama_bobot' => 'Atasan',
+            ],
+            [
                 'kode_bobot' => 'penerima_layanan1',
                 'nama_bobot' => 'Penerima Layanan 1',
             ],
             [
                 'kode_bobot' => 'penerima_layanan2',
                 'nama_bobot' => 'Penerima Layanan 2',
-            ],
-            [
-                'kode_bobot' => 'atasan',
-                'nama_bobot' => 'Atasan',
             ],
         ];
 

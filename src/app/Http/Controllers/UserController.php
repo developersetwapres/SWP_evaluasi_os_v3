@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateAdministratorUserRequest;
 use App\Models\Biro;
 use App\Models\Jabatan;
 use App\Models\MasterPegawai;
@@ -11,7 +12,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -134,7 +134,7 @@ class UserController extends Controller
         $user = User::query()
             ->select(['id', 'userable_id', 'userable_type', 'nip', 'nip_sso', 'email', 'role'])
             ->with([
-                'userable' => fn($q) => $q->select(['id', 'uuid', 'nip', 'name'])
+                'userable' => fn($q) => $q->select(['id', 'uuid', 'nip', 'name', 'image'])
             ])
             ->whereHasMorph('userable', $userableTypes)
             ->when($search !== '', function (Builder $query) use ($search): void {
@@ -163,32 +163,20 @@ class UserController extends Controller
         return Inertia::render('admin/administrator/user/page', $data);
     }
 
-    public function updateAdministrator(Request $request, User $user): RedirectResponse
-    {
+    public function updateAdministrator(
+        UpdateAdministratorUserRequest $request,
+        User $user,
+    ): RedirectResponse {
         $userable = $user->userable;
         abort_unless($userable instanceof Outsourcing || $userable instanceof MasterPegawai, 404);
 
-        $rules = [
-            'role' => ['required', 'array', 'min:1', 'max:3'],
-            'role.*' => ['required', 'string', 'distinct', 'in:evaluator,administrator,operator'],
-        ];
-
-        if ($userable instanceof Outsourcing) {
-            $rules['nip'] = [
-                'sometimes',
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('users', 'nip')->ignore($user->getKey()),
-                Rule::unique('outsourcings', 'nip')->ignore($userable->getKey()),
-            ];
-        } else {
-            $rules['nip'] = ['prohibited'];
-        }
-
-        $validated = $request->validate($rules);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $user, $userable): void {
+            if (array_key_exists('image', $validated)) {
+                $userable->update(['image' => $validated['image']]);
+            }
+
             if ($userable instanceof Outsourcing && array_key_exists('nip', $validated)) {
                 $userable->update(['nip' => $validated['nip']]);
                 $user->update([

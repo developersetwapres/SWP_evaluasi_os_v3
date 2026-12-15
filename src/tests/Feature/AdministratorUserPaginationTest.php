@@ -169,6 +169,42 @@ it('updates a pegawai user role', function (): void {
     expect($user->fresh()->role)->toBe(['evaluator', 'operator']);
 });
 
+it('updates an outsourcing user image path', function (): void {
+    $user = createAdministratorUser(
+        'Toni Rahman',
+        'NA200810198801',
+        'toni@example.test',
+    );
+
+    $this->actingAs(administratorForUserManagement())
+        ->put(route('user.updateAdministrator', $user->id), [
+            'role' => ['evaluator'],
+            'image' => 'images/outsourcing/toni.jpg',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->userable->image)->toBe('images/outsourcing/toni.jpg');
+});
+
+it('updates a pegawai user image path', function (): void {
+    $user = createPegawaiAdministratorUser(
+        'Siti Pegawai',
+        '198801012020012001',
+        'siti@example.test',
+    );
+
+    $this->actingAs(administratorForUserManagement())
+        ->put(route('user.updateAdministrator', $user->id), [
+            'role' => ['evaluator'],
+            'image' => 'images/pegawai/siti.jpg',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->userable->image)->toBe('images/pegawai/siti.jpg');
+});
+
 it('does not allow editing a pegawai NIP', function (): void {
     $user = createPegawaiAdministratorUser(
         'Siti Pegawai',

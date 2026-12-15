@@ -26,7 +26,7 @@ class UserController extends Controller
                 ->values();
 
             $osOrPegawai = $type === 'os'
-                ? Outsourcing::whereIn('nip', $nips)->get()->keyBy('nip')
+                ? Outsourcing::whereIn('nip', $nips)->where('is_active', 1)->get()->keyBy('nip')
                 : MasterPegawai::whereIn('nip', $nips)->get()->keyBy('nip');
 
             $updated = 0;
