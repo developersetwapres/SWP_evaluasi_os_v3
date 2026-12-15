@@ -323,6 +323,7 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
                                             Nama Pegawai/ Outsourcing
                                         </TableHead>
                                         <TableHead>Email</TableHead>
+                                        <TableHead>Path Image</TableHead>
                                         <TableHead>Jenis user</TableHead>
                                         <TableHead>Role</TableHead>
                                         <TableHead className="text-right">
@@ -380,6 +381,10 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
                                                 <TableCell className="py-1.5">
                                                     {user.email ??
                                                         user.nip_sso ??
+                                                        '-'}
+                                                </TableCell>
+                                                <TableCell className="py-1.5">
+                                                    {user.userable?.image ??
                                                         '-'}
                                                 </TableCell>
                                                 <TableCell className="py-1.5">

@@ -789,7 +789,7 @@ export default function UserManagement({
 
                     <div className="grid gap-4 py-4">
                         {/* Image Upload */}
-                        <div className="space-y-2">
+                        {/* <div className="space-y-2">
                             <Label htmlFor="image">Foto Profil</Label>
                             <div className="flex items-center space-x-4">
                                 <Avatar className="h-16 w-16">
@@ -833,7 +833,8 @@ export default function UserManagement({
                                     </Button>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
+
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="name">Nama Lengkap</Label>
@@ -1061,7 +1062,7 @@ export default function UserManagement({
 
                     <div className="grid gap-4 py-4">
                         {/* Image Upload */}
-                        <div className="space-y-2">
+                        {/* <div className="space-y-2">
                             <Label htmlFor="image">Foto Profil</Label>
                             <div className="flex items-center space-x-4">
                                 <Avatar className="h-16 w-16">
@@ -1105,7 +1106,8 @@ export default function UserManagement({
                                     </Button>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
+
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="name">Nama Lengkap</Label>

@@ -134,7 +134,7 @@ class UserController extends Controller
         $user = User::query()
             ->select(['id', 'userable_id', 'userable_type', 'nip', 'nip_sso', 'email', 'role'])
             ->with([
-                'userable' => fn($q) => $q->select(['id', 'uuid', 'nip', 'name'])
+                'userable' => fn($q) => $q->select(['id', 'uuid', 'nip', 'name', 'image'])
             ])
             ->whereHasMorph('userable', $userableTypes)
             ->when($search !== '', function (Builder $query) use ($search): void {
