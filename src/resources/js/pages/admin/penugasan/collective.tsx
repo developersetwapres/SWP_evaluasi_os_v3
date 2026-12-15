@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Check, Search, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +20,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { AssignmentEvaluator, PenugasanPeer } from '@/types';
-import { collective, collectiveAssigned } from '@/routes/penugasan';
+import { collective, collectiveAssigned, index } from '@/routes/penugasan';
 
 type Props = {
     evaluators: AssignmentEvaluator[];
@@ -144,14 +144,23 @@ export default function CollectivePeerAssignment({
     return (
         <div className="space-y-6">
             <Card className="bg-linear-to-r from-indigo-500 to-purple-600 text-white">
-                <CardHeader>
-                    <CardTitle className="text-2xl">
-                        Penugasan Peer Kolektif
-                    </CardTitle>
-                    <CardDescription className="text-indigo-100">
-                        Pilih evaluator, jenis penilaian, lalu centang semua
-                        outsourcing yang akan dinilai.
-                    </CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between gap-4">
+                    <div>
+                        <CardTitle className="text-2xl">
+                            Penugasan Evaluator Kolektif
+                        </CardTitle>
+                        <CardDescription className="text-indigo-100">
+                            Pilih evaluator, jenis penilaian, lalu centang semua
+                            outsourcing yang akan dinilai.
+                        </CardDescription>
+                    </div>
+
+                    <Button
+                        asChild
+                        className="shrink-0 rounded-xl bg-white px-4 py-2.5 font-semibold text-indigo-700 shadow-sm transition-all hover:bg-indigo-50"
+                    >
+                        <Link href={index.url()}>Penugasan Evaluator</Link>
+                    </Button>
                 </CardHeader>
             </Card>
 
@@ -164,6 +173,33 @@ export default function CollectivePeerAssignment({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-5">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">
+                                Tipe Penilai
+                            </label>
+                            <Select
+                                value={type}
+                                onValueChange={(value) => {
+                                    setType(value);
+                                    refreshSavedCount(evaluator, value);
+                                }}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Pilih tipe penilai" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {types.map((item) => (
+                                        <SelectItem
+                                            key={item.kode_bobot}
+                                            value={item.kode_bobot}
+                                        >
+                                            {item.nama_bobot}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
                         <div className="space-y-2">
                             <label className="text-sm font-medium">
                                 Evaluator
@@ -192,33 +228,6 @@ export default function CollectivePeerAssignment({
 
                                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                             </Button>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">
-                                Tipe Penilai
-                            </label>
-                            <Select
-                                value={type}
-                                onValueChange={(value) => {
-                                    setType(value);
-                                    refreshSavedCount(evaluator, value);
-                                }}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Pilih tipe penilai" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {types.map((item) => (
-                                        <SelectItem
-                                            key={item.kode_bobot}
-                                            value={item.kode_bobot}
-                                        >
-                                            {item.nama_bobot}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
                         </div>
 
                         {evaluator && type && savedAssignment?.count != 0 && (

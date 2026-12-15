@@ -10,6 +10,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { toast } from 'sonner';
 import {
     Dialog,
     DialogContent,
@@ -18,8 +19,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { store } from '@/routes/penugasan';
-import { router, usePage } from '@inertiajs/react';
+import { collective, store } from '@/routes/penugasan';
+import { Link, router, usePage } from '@inertiajs/react';
 import type { AssignmentEvaluator, PenugasanPeer } from '@/types';
 import { Separator } from '@radix-ui/react-separator';
 import {
@@ -36,7 +37,13 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 interface initialData {
     evaluators: AssignmentEvaluator[];
@@ -150,9 +157,13 @@ export default function PeerAssignment({
     const selectedSiklus = adminSikluses.find(
         (siklus) => siklus.uuid === adminSelectedSiklusUuid,
     );
+
     const canManageAssignments = selectedSiklus?.is_active ?? false;
     const [searchTerm, setSearchTerm] = useState('');
-    const [jabatanFilter, setJabatanFilter] = useState(String(selectedJabatanId));
+    const [jabatanFilter, setJabatanFilter] = useState(
+        String(selectedJabatanId),
+    );
+
     const [unitFilter, setUnitFilter] = useState(selectedKodeBiro);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState<{
@@ -178,11 +189,25 @@ export default function PeerAssignment({
     const applyFilters = (jabatanId: string, kodeBiro: string) => {
         setJabatanFilter(jabatanId);
         setUnitFilter(kodeBiro);
-        router.get('/dashboard/penugasan-peer', {
-            siklus_uuid: adminSelectedSiklusUuid || undefined,
-            jabatan_id: jabatanId || undefined,
-            kode_biro: kodeBiro || undefined,
-        }, { preserveState: true, preserveScroll: true, only: ['outsourcing', 'jabatans', 'units', 'selectedJabatanId', 'selectedKodeBiro'] });
+        router.get(
+            '/dashboard/penugasan-peer',
+            {
+                siklus_uuid: adminSelectedSiklusUuid || undefined,
+                jabatan_id: jabatanId || undefined,
+                kode_biro: kodeBiro || undefined,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                only: [
+                    'outsourcing',
+                    'jabatans',
+                    'units',
+                    'selectedJabatanId',
+                    'selectedKodeBiro',
+                ],
+            },
+        );
     };
 
     const handleAssignEvaluators = () => {
@@ -193,7 +218,7 @@ export default function PeerAssignment({
                 selectedEvaluators.penerima_layanan2)
         ) {
             router.post(store.url(selectedEmployee.uuid), selectedEvaluators, {
-                onSuccess: () => {
+                onSuccess: (page) => {
                     setIsDialogOpen(false);
                     setSelectedEmployee(null);
                     setSelectedEvaluators({
@@ -202,14 +227,25 @@ export default function PeerAssignment({
                         penerima_layanan2: '',
                     });
 
-                    // Show success message
-                    // toast({
-                    //     title: 'Penugasan Berhasil',
-                    //     description: `Berhasil menugaskan ................ untuk menilai ................`,
-                    // });
+                    const responseFlash = page.props.flash;
+
+                    if (responseFlash.success) {
+                        toast.success('Penugasan Evaluator Berhasil', {
+                            description: responseFlash.success,
+                        });
+                    }
+
+                    if (responseFlash.error) {
+                        toast.error('Penugasan Evaluator Gagal', {
+                            description: responseFlash.error,
+                        });
+                    }
                 },
                 onError: (err) => {
-                    console.log(err);
+                    toast.error('Penugasan Evaluator Gagal', {
+                        description:
+                            Object.values(err)[0] ?? 'Terjadi kesalahan.',
+                    });
                 },
             });
         }
@@ -241,15 +277,24 @@ export default function PeerAssignment({
         <div className="space-y-6">
             {/* Header Card */}
             <Card className="bg-linear-to-r from-indigo-500 to-purple-600 text-white">
-                <CardHeader>
-                    <CardTitle className="text-2xl">
-                        Penugasan Evaluator
-                    </CardTitle>
-                    <CardDescription className="text-indigo-100">
-                        {canManageAssignments
-                            ? 'Tetapkan rekan kerja sebagai evaluator peer untuk setiap karyawan yang dievaluasi.'
-                            : `Menampilkan penugasan dari ${selectedSiklus?.title ?? 'siklus terpilih'} dalam mode riwayat. Penugasan hanya dapat diubah pada siklus aktif.`}
-                    </CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between gap-4">
+                    <div>
+                        <CardTitle className="text-2xl">
+                            Penugasan Evaluator
+                        </CardTitle>
+                        <CardDescription className="text-indigo-100">
+                            {canManageAssignments
+                                ? 'Tetapkan rekan kerja sebagai evaluator peer untuk setiap karyawan yang dievaluasi.'
+                                : `Menampilkan penugasan dari ${selectedSiklus?.title ?? 'siklus terpilih'} dalam mode riwayat. Penugasan hanya dapat diubah pada siklus aktif.`}
+                        </CardDescription>
+                    </div>
+
+                    <Button
+                        asChild
+                        className="shrink-0 rounded-xl bg-white px-4 py-2.5 font-semibold text-indigo-700 shadow-sm transition-all hover:bg-indigo-50"
+                    >
+                        <Link href={collective.url()}>Penugasan Kolektif</Link>
+                    </Button>
                 </CardHeader>
             </Card>
 
@@ -268,18 +313,56 @@ export default function PeerAssignment({
                         </div>
 
                         <div className="flex flex-wrap gap-2">
-                            <Select value={jabatanFilter || 'all'} onValueChange={(value) => applyFilters(value === 'all' ? '' : value, unitFilter)}>
-                                <SelectTrigger className="w-56"><SelectValue placeholder="Semua Jabatan" /></SelectTrigger>
+                            <Select
+                                value={jabatanFilter || 'all'}
+                                onValueChange={(value) =>
+                                    applyFilters(
+                                        value === 'all' ? '' : value,
+                                        unitFilter,
+                                    )
+                                }
+                            >
+                                <SelectTrigger className="w-56">
+                                    <SelectValue placeholder="Semua Jabatan" />
+                                </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">Semua Jabatan</SelectItem>
-                                    {jabatans.map((jabatan) => <SelectItem key={jabatan.id} value={String(jabatan.id)}>{jabatan.nama_jabatan}</SelectItem>)}
+                                    <SelectItem value="all">
+                                        Semua Jabatan
+                                    </SelectItem>
+                                    {jabatans.map((jabatan) => (
+                                        <SelectItem
+                                            key={jabatan.id}
+                                            value={String(jabatan.id)}
+                                        >
+                                            {jabatan.nama_jabatan}
+                                        </SelectItem>
+                                    ))}
                                 </SelectContent>
                             </Select>
-                            <Select value={unitFilter || 'all'} onValueChange={(value) => applyFilters(jabatanFilter, value === 'all' ? '' : value)}>
-                                <SelectTrigger className="w-56"><SelectValue placeholder="Semua Unit Kerja" /></SelectTrigger>
+                            <Select
+                                value={unitFilter || 'all'}
+                                onValueChange={(value) =>
+                                    applyFilters(
+                                        jabatanFilter,
+                                        value === 'all' ? '' : value,
+                                    )
+                                }
+                            >
+                                <SelectTrigger className="w-56">
+                                    <SelectValue placeholder="Semua Unit Kerja" />
+                                </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">Semua Unit Kerja</SelectItem>
-                                    {units.map((unit) => <SelectItem key={unit.kode_biro} value={unit.kode_biro}>{unit.nama_biro}</SelectItem>)}
+                                    <SelectItem value="all">
+                                        Semua Unit Kerja
+                                    </SelectItem>
+                                    {units.map((unit) => (
+                                        <SelectItem
+                                            key={unit.kode_biro}
+                                            value={unit.kode_biro}
+                                        >
+                                            {unit.nama_biro}
+                                        </SelectItem>
+                                    ))}
                                 </SelectContent>
                             </Select>
                         </div>

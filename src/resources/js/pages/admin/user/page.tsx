@@ -25,16 +25,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -96,10 +86,6 @@ export default function UserManagement({
     const [searchTerm, setSearchTerm] = useState('');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [isDialogAsnOpen, setIsDialogAsnOpen] = useState(false);
-    const [outsourcingToDelete, setOutsourcingToDelete] = useState<
-        string | null
-    >(null);
-    const [isDeleting, setIsDeleting] = useState(false);
     const [editingUser, setEditingUser] = useState<UserManagementRow | null>(
         null,
     );
@@ -158,19 +144,25 @@ export default function UserManagement({
                 preserveScroll: true,
 
                 onSuccess: (page) => {
-                    const flash = page.props.flash;
+                    const responseFlash = page.props.flash;
 
-                    if (flash.success) {
+                    if (responseFlash.success) {
                         toast.success('Sinkronisasi Berhasil', {
-                            description: flash.success,
+                            description: responseFlash.success,
                         });
                     }
 
-                    if (flash.error) {
+                    if (responseFlash.error) {
                         toast.error('Sinkronisasi Gagal', {
-                            description: flash.error,
+                            description: responseFlash.error,
                         });
                     }
+                },
+                onError: (err) => {
+                    toast.error('Sinkronisasi Gagal', {
+                        description:
+                            Object.values(err)[0] ?? 'Terjadi kesalahan.',
+                    });
                 },
                 onFinish: () => {
                     setDisabled(false);
@@ -215,64 +207,49 @@ export default function UserManagement({
     };
 
     const handleSave = (type: string) => {
-        if (editingUser) {
-            const update =
-                type == 'os'
-                    ? updateOutsourcing.url(editingUser.id)
-                    : updatePegawai.url(editingUser.id);
+        const isEditing = editingUser !== null;
 
-            router.put(update, formData, {
-                onSuccess: (page) => {
-                    setIsDialogOpen(false);
-                    setIsDialogAsnOpen(false);
-                    setOnProcessing(false);
+        const url = isEditing
+            ? type === 'os'
+                ? updateOutsourcing.url(editingUser.id)
+                : updatePegawai.url(editingUser.id)
+            : type === 'os'
+              ? storeOutsourcing.url()
+              : storePegawai.url();
 
-                    const flash = page.props.flash;
+        const options = {
+            onSuccess: (page: any) => {
+                setIsDialogOpen(false);
+                setIsDialogAsnOpen(false);
 
-                    if (flash.success) {
-                        toast.success('Sinkronisasi Berhasil', {
-                            description: flash.success,
-                        });
-                    }
-                },
-                onError: (err) => {
-                    if (flash.error) {
-                        toast.error('Sinkronisasi Gagal', {
-                            description: Object.values(err)[0],
-                        });
-                    }
+                const responseFlash = page.props.flash;
 
-                    setOnProcessing(false);
-                },
-            });
+                if (responseFlash.success) {
+                    toast.success('Data Berhasil Disimpan', {
+                        description: responseFlash.success,
+                    });
+                }
+
+                if (responseFlash.error) {
+                    toast.error('Gagal Menyimpan Data', {
+                        description: responseFlash.error,
+                    });
+                }
+            },
+            onError: (err: Record<string, string>) => {
+                toast.error('Gagal Menyimpan Data', {
+                    description: Object.values(err)[0] ?? 'Terjadi kesalahan.',
+                });
+            },
+            onFinish: () => {
+                setOnProcessing(false);
+            },
+        };
+
+        if (isEditing) {
+            router.put(url, formData, options);
         } else {
-            const store =
-                type == 'os' ? storeOutsourcing.url() : storePegawai.url();
-
-            router.post(store, formData, {
-                onSuccess: (page) => {
-                    setIsDialogOpen(false);
-                    setIsDialogAsnOpen(false);
-                    setOnProcessing(false);
-
-                    const flash = page.props.flash;
-
-                    if (flash.success) {
-                        toast.success('Sinkronisasi Berhasil', {
-                            description: flash.success,
-                        });
-                    }
-                },
-                onError: (err) => {
-                    if (flash.error) {
-                        toast.error('Sinkronisasi Gagal', {
-                            description: Object.values(err)[0],
-                        });
-                    }
-
-                    setOnProcessing(false);
-                },
-            });
+            router.post(url, formData, options);
         }
     };
 

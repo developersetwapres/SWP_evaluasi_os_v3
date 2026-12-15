@@ -46,19 +46,14 @@ export function AdminNav() {
             icon: MessageSquareText,
         },
         {
-            href: withSelectedSiklus(indexPenugasan.url()),
-            label: 'Penugasan Peer',
-            icon: UsersRound,
-        },
-        {
-            href: withSelectedSiklus('/dashboard/penugasan-peer-kolektif'),
-            label: 'Peer Kolektif',
-            icon: UsersRound,
-        },
-        {
             href: withSelectedSiklus(statuspenilaian.url()),
             label: 'Status Penilaian',
             icon: ClipboardCheck,
+        },
+        {
+            href: withSelectedSiklus(indexPenugasan.url()),
+            label: 'Penugasan Evaluator',
+            icon: UsersRound,
         },
         {
             href: userIndex.url('outsourcings'),
@@ -68,7 +63,7 @@ export function AdminNav() {
     ];
 
     return (
-        <nav className={`grid h-12 w-full grid-cols-7 rounded-lg bg-muted p-1`}>
+        <nav className={`grid h-12 w-full grid-cols-6 rounded-lg bg-muted p-1`}>
             {navItems.map((item) => {
                 const Icon = item.icon;
                 const pathname = url.split('?')[0];
