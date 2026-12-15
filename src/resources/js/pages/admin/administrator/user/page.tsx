@@ -92,6 +92,7 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
     );
     const [roleDraft, setRoleDraft] = useState<UserRole[]>(['evaluator']);
     const [nipDraft, setNipDraft] = useState('');
+    const [imageDraft, setImageDraft] = useState('');
     const [savingRoleUserId, setSavingRoleUserId] = useState<number | null>(
         null,
     );
@@ -125,6 +126,7 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
 
         setRoleDraft(selectedRoles.length > 0 ? selectedRoles : ['evaluator']);
         setNipDraft(user.nip ?? '');
+        setImageDraft(user.userable?.image ?? '');
         setEditingRoleUserId(user.id);
     };
 
@@ -166,6 +168,7 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
             {
                 role: roleDraft,
                 ...(isOutsourcingUser(user) ? { nip: nipDraft.trim() } : {}),
+                image: imageDraft.trim(),
             },
             {
                 only: ['users', 'filters'],
@@ -180,6 +183,7 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
                 onError: (errors) => {
                     toast.error(
                         errors.nip ??
+                            errors.image ??
                             errors.role ??
                             'Data user gagal diperbarui. Periksa kembali lalu coba lagi.',
                     );
@@ -384,8 +388,29 @@ export default function UserPage({ users, filters = {} }: UserPageProps) {
                                                         '-'}
                                                 </TableCell>
                                                 <TableCell className="py-1.5">
-                                                    {user.userable?.image ??
-                                                        '-'}
+                                                    {editingRoleUserId ===
+                                                    user.id ? (
+                                                        <Input
+                                                            value={imageDraft}
+                                                            onChange={(event) =>
+                                                                setImageDraft(
+                                                                    event.target
+                                                                        .value,
+                                                                )
+                                                            }
+                                                            aria-label={`Path Image ${user.userable?.name ?? user.email}`}
+                                                            className="h-8 min-w-48 bg-white font-mono"
+                                                            disabled={
+                                                                savingRoleUserId !==
+                                                                    null ||
+                                                                deletingUserId !==
+                                                                    null
+                                                            }
+                                                        />
+                                                    ) : (
+                                                        (user.userable?.image ??
+                                                        '-')
+                                                    )}
                                                 </TableCell>
                                                 <TableCell className="py-1.5">
                                                     <span
