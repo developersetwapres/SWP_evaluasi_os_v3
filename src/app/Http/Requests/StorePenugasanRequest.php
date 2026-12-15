@@ -36,13 +36,13 @@ class StorePenugasanRequest extends FormRequest
             'atasan.uuid' => 'Format penilai atasan tidak valid.',
             'atasan.exists' => 'Penilai atasan tidak ditemukan.',
 
-            'penerima_layanan1.required' => 'Penilai penerima layanan wajib dipilih.',
-            'penerima_layanan1.uuid' => 'Format penilai penerima layanan tidak valid.',
-            'penerima_layanan1.exists' => 'Penilai penerima layanan tidak ditemukan.',
+            'penerima_layanan1.required' => 'Penilai penerima layanan 1 wajib dipilih.',
+            'penerima_layanan1.uuid' => 'Format penilai penerima layanan 1 tidak valid.',
+            'penerima_layanan1.exists' => 'Penilai penerima layanan 1 tidak ditemukan.',
 
-            'penerima_layanan2.required' => 'Penilai penerima layanan wajib dipilih.',
-            'penerima_layanan2.uuid' => 'Format penilai penerima layanan tidak valid.',
-            'penerima_layanan2.exists' => 'Penilai penerima layanan tidak ditemukan.',
+            'penerima_layanan2.required' => 'Penilai penerima layanan 2 wajib dipilih.',
+            'penerima_layanan2.uuid' => 'Format penilai penerima layanan 2 tidak valid.',
+            'penerima_layanan2.exists' => 'Penilai penerima layanan 2 tidak ditemukan.',
 
         ];
     }

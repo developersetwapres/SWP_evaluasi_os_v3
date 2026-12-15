@@ -275,19 +275,6 @@ class PenugasanController extends Controller
         //
     }
 
-    public function homex(PenugasanDashboardService $service): Response
-    {
-        $siklus = $service->activeSiklus();
-
-        $data = [
-            'penugasanPeer' => EvaluatorHomeAssignmentResource::collection(
-                $service->evaluatorHomeAssignments(Auth::user())
-            )->resolve(),
-            'siklusAktif' => $siklus?->title ?? 'Tidak ada siklus aktif',
-        ];
-
-        return Inertia::render('evaluator/page', $data);
-    }
 
     public function home(EvaluationEngineService $evaluationEngine): Response
     {
