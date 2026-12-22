@@ -197,8 +197,12 @@ class OutsourcingController extends Controller
 
     public function rekapNilai(
         Outsourcing $outsourcing,
-        EvaluationEngineService $engine
+        EvaluationEngineService $engine,
+        SiklusSelectionService $siklusSelection,
+        Request $request
     ): Response {
+
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         $outsourcing->load([
             'penugasan' => fn($query) => $query

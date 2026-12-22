@@ -37,6 +37,7 @@ class PenugasanController extends Controller
             'evaluator_uuid' => ['nullable', 'uuid', 'exists:master_pegawais,uuid'],
             'tipe_penilai' => ['nullable', 'in:atasan,penerima_layanan1,penerima_layanan2'],
         ]);
+
         $siklus = $siklusSelection->selected($request);
         $jabatans = Jabatan::query()->select(['id', 'nama_jabatan'])->whereNot('kode_jabatan', 'UMUM')->orderBy('nama_jabatan')->get();
         $jabatanId = $filters['jabatan_id'] ?? null;

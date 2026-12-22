@@ -1,6 +1,5 @@
 'use client';
 
-import { EmployeeHeader } from '@/components/penilaian/detail/employee-header';
 import { EmployeeNavigation } from '@/components/penilaian/detail/employee-navigation';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,8 +78,8 @@ export default function rekapNilai({ peraspek }: RekapNilaiProps) {
                     {/* Perhitungan Berbobot per Aspek */}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {peraspek.aspects.map((aspek, index: number) => {
-                            const weightedList = aspek.evaluators.map(
-                                (e) => Number(e.weightedScore).toFixed(2),
+                            const weightedList = aspek.evaluators.map((e) =>
+                                Number(e.weightedScore).toFixed(2),
                             );
 
                             return (
@@ -109,9 +108,9 @@ export default function rekapNilai({ peraspek }: RekapNilaiProps) {
                                                                 'atasan'
                                                                     ? 'Atasan'
                                                                     : penilai?.evaluatorType ===
-                                                                        'penerima_layanan1' ||
-                                                                      penilai?.evaluatorType ===
-                                                                        'penerima_layanan2'
+                                                                            'penerima_layanan1' ||
+                                                                        penilai?.evaluatorType ===
+                                                                            'penerima_layanan2'
                                                                       ? 'Penerima Layanan'
                                                                       : 'Teman Setingkat'}
                                                             </p>
