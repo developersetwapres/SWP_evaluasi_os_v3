@@ -5,30 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calculator } from 'lucide-react';
 import type { RekapNilaiProps } from '@/types';
-
-const getScoreLabel = (score: number) => {
-    if (score >= 91) return 'Sangat Baik';
-    if (score >= 81) return 'Baik';
-    if (score >= 71) return 'Butuh Perbaikan';
-    if (score >= 61) return 'Kurang';
-    return 'Sangat Kurang';
-};
-
-const getScoreBadgeColor = (score: number) => {
-    if (score >= 91) return 'bg-green-100 text-green-800 border-green-200';
-    if (score >= 81) return 'bg-blue-100 text-blue-800 border-blue-200';
-    if (score >= 71) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-    if (score >= 61) return 'bg-orange-100 text-orange-800 border-orange-200';
-    return 'bg-red-100 text-red-800 border-red-200';
-};
-
-const getScoreColor = (score: number) => {
-    if (score >= 91) return 'text-green-600';
-    if (score >= 81) return 'text-blue-600';
-    if (score >= 71) return 'text-yellow-600';
-    if (score >= 61) return 'text-orange-600';
-    return 'text-red-600';
-};
+import {
+    getScoreBadgeColor,
+    getScoreColor,
+    getScoreLabel,
+} from '@/utils/score';
 
 export default function rekapNilai({ peraspek }: RekapNilaiProps) {
     if (!peraspek || !peraspek.aspects) {
@@ -76,7 +57,7 @@ export default function rekapNilai({ peraspek }: RekapNilaiProps) {
                     </Card>
 
                     {/* Perhitungan Berbobot per Aspek */}
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-1 md:grid-cols-3">
                         {peraspek.aspects.map((aspek, index: number) => {
                             const weightedList = aspek.evaluators.map((e) =>
                                 Number(e.weightedScore).toFixed(2),
@@ -94,7 +75,7 @@ export default function rekapNilai({ peraspek }: RekapNilaiProps) {
                                             (penilai, index: number) => (
                                                 <div
                                                     key={index}
-                                                    className="mb-4 rounded-lg border-2 border-green-200 bg-gradient-to-r from-green-50 to-green-100 p-6"
+                                                    className="mb-4 rounded-lg border-2 border-green-200 bg-gradient-to-r from-green-50 to-green-100 p-4"
                                                 >
                                                     <div className="mb-4 flex items-center justify-between">
                                                         <div>
