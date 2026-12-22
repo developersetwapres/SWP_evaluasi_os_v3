@@ -427,6 +427,7 @@ function NotesTextareaCard({
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
                     placeholder={placeholder}
+                    required
                     className="min-h-32 resize-y bg-white"
                 />
                 {error && (
@@ -439,8 +440,10 @@ function NotesTextareaCard({
 
 function OtherNotesSection({
     form,
+    isNotesComplete,
 }: {
     form: InertiaFormProps<EvaluationFormData>;
+    isNotesComplete: boolean;
 }) {
     return (
         <section className="space-y-5">
@@ -460,14 +463,14 @@ function OtherNotesSection({
                     </div>
                 </div>
                 <Badge variant="outline" className="w-fit bg-white">
-                    Optional
+                    Wajib diisi
                 </Badge>
             </div>
 
             <div className="grid gap-4">
                 <NotesTextareaCard
                     title="Area yang perlu dikembangkan"
-                    description="Optional"
+                    description="Wajib diisi"
                     value={form.data.development_area}
                     onChange={(value) =>
                         form.setData('development_area', value)
@@ -478,7 +481,7 @@ function OtherNotesSection({
 
                 <NotesTextareaCard
                     title="Kekuatan yang teramati"
-                    description="Optional"
+                    description="Wajib diisi"
                     value={form.data.observed_strengths}
                     onChange={(value) =>
                         form.setData('observed_strengths', value)
@@ -489,7 +492,7 @@ function OtherNotesSection({
 
                 <NotesTextareaCard
                     title="Catatan Lainnya"
-                    description="Optional"
+                    description="Wajib diisi"
                     value={form.data.notes}
                     onChange={(value) => form.setData('notes', value)}
                     placeholder="Tambahkan catatan untuk OS yang dinilai..."
@@ -499,7 +502,7 @@ function OtherNotesSection({
 
             <Button
                 type="submit"
-                disabled={form.processing}
+                disabled={form.processing || !isNotesComplete}
                 className="gap-2 bg-emerald-600 hover:bg-emerald-700"
             >
                 {form.processing ? (
@@ -874,6 +877,11 @@ export default function EvaluationForm({
     const allIndicatorsComplete = pillars.every((pillar) =>
         isPillarComplete(pillar),
     );
+    const isNotesComplete = [
+        form.data.development_area,
+        form.data.observed_strengths,
+        form.data.notes,
+    ].every((note) => note.trim().length > 0);
 
     const canOpenStep = (targetStep: number) =>
         targetStep === 0 ||
@@ -948,6 +956,15 @@ export default function EvaluationForm({
             setCurrentStep(Math.max(firstIncompleteStep + 1, 1));
             setStepMessage(
                 'Lengkapi seluruh skor indikator yang wajib diisi sebelum mengirim penilaian.',
+            );
+
+            return;
+        }
+
+        if (!isNotesComplete) {
+            setCurrentStep(noteStep);
+            setStepMessage(
+                'Lengkapi seluruh Catatan Tambahan sebelum mengirim penilaian.',
             );
 
             return;
@@ -1086,12 +1103,12 @@ export default function EvaluationForm({
                                     <span className="font-medium">
                                         Catatan Tambahan
                                     </span>
-                                    {currentStep > 0 && (
+                                    {isNotesComplete && (
                                         <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                                     )}
                                 </div>
                                 <span className="mt-1 block text-xs text-muted-foreground">
-                                    Berikan catatan jika ada
+                                    Lengkapi seluruh catatan yang wajib diisi
                                 </span>
                             </button>
                         </div>
@@ -1111,7 +1128,10 @@ export default function EvaluationForm({
                         {isGuideStep ? (
                             <AssessmentGuideSection />
                         ) : isNoteStep ? (
-                            <OtherNotesSection form={form} />
+                            <OtherNotesSection
+                                form={form}
+                                isNotesComplete={isNotesComplete}
+                            />
                         ) : (
                             currentPillar && (
                                 <PilarSection
@@ -1130,7 +1150,7 @@ export default function EvaluationForm({
                                 </AlertTitle>
                                 <AlertDescription>
                                     Periksa kembali skor wajib pada setiap
-                                    indikator.
+                                    indikator dan seluruh Catatan Tambahan.
                                 </AlertDescription>
                             </Alert>
                         )}
