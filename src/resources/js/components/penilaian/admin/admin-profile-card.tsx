@@ -59,13 +59,13 @@ export function AdminProfileCard() {
 
                                 <div className="flex flex-col">
                                     <span className="text-xs font-medium">
-                                        Konteks Penilaian
+                                        Riwayat Siklus
                                     </span>
 
                                     <p className="text-[11px] leading-relaxed text-blue-100">
                                         {isSwitchingSiklus
                                             ? 'Sedang memuat data siklus...'
-                                            : 'Pilih siklus lain untuk melihat data evaluasi.'}
+                                            : 'Pilih untuk melihat data evaluasi siklus berlalu.'}
                                     </p>
                                 </div>
                             </div>
