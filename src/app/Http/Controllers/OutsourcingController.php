@@ -148,9 +148,11 @@ class OutsourcingController extends Controller
         Request $request,
         SiklusSelectionService $siklusSelection
     ): Response {
+
         $request->validate([
             'siklus_uuid' => ['nullable', 'uuid', 'exists:sikluses,uuid'],
         ]);
+
         $siklusId = $siklusSelection->selected($request)?->id;
 
         $outsourcing->load([
@@ -207,6 +209,7 @@ class OutsourcingController extends Controller
         $outsourcing->load([
             'penugasan' => fn($query) => $query
                 ->select(['id', 'uuid', 'bobot_skor_id', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'status', 'catatan', 'area_pengembangan', 'kekuatan_teramati'])
+                ->where('siklus_id', $siklusId)
                 ->with([
                     'bobotSkor:id,bobot',
                     'evaluators' => fn($query) => $query
@@ -230,12 +233,18 @@ class OutsourcingController extends Controller
         return Inertia::render('admin/detail/rekap-nilai', $data);
     }
 
-    public function catatanEvaluator(Outsourcing $outsourcing): Response
-    {
+    public function catatanEvaluator(
+        Outsourcing $outsourcing,
+        Request $request,
+        SiklusSelectionService $siklusSelection
+    ): Response {
+
+        $siklusId = $siklusSelection->selected($request)?->id;
 
         $data = [
             'penugasans' => $outsourcing->penugasan()
                 ->select(['id', 'uuid', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'catatan', 'area_pengembangan', 'kekuatan_teramati'])
+                ->where('siklus_id', $siklusId)
                 ->with([
                     'evaluators' => fn($query) => $query
                         ->select(['id', 'email', 'userable_id', 'userable_type', 'nip']),
@@ -253,13 +262,23 @@ class OutsourcingController extends Controller
         return Inertia::render('admin/detail/catatan-evaluator', $data);
     }
 
-    public function nilaiPerkriteria(Outsourcing $outsourcing, EvaluationEngineService $engine, $tipePenilai = 'atasan'): Response
-    {
+    public function nilaiPerkriteria(
+        Outsourcing $outsourcing,
+        EvaluationEngineService $engine,
+        Request $request,
+        SiklusSelectionService $siklusSelection,
+        $tipePenilai = 'atasan'
+    ): Response {
+
+
+        $siklusId = $siklusSelection->selected($request)?->id;
+
         $outsourcing->load([
             'penugasan' => fn($query) => $query
                 ->select(['id', 'uuid', 'bobot_skor_id', 'siklus_id', 'outsourcing_id', 'penilai_id', 'tipe_penilai', 'status', 'catatan', 'area_pengembangan', 'kekuatan_teramati']),
         ]);
-        $penugasan = $outsourcing->penugasan->firstWhere('tipe_penilai', $tipePenilai);
+
+        $penugasan = $outsourcing->penugasan->where('siklus_id', $siklusId)->firstWhere('tipe_penilai', $tipePenilai);
 
         if (!$penugasan) {
             return Inertia::render('admin/detail/nilai-perkriteria', [
