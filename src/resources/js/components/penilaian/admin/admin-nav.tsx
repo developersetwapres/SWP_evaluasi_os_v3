@@ -18,10 +18,13 @@ import { index as userIndex } from '@/routes/user';
 
 export function AdminNav() {
     const { url } = usePage();
-    const { adminSelectedSiklusUuid } = usePage().props;
+    const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
+    const isSelectedSiklusActive = adminSikluses.some(
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid && siklus.is_active,
+    );
 
     const withSelectedSiklus = (href: string) => {
-        if (!adminSelectedSiklusUuid) {
+        if (!adminSelectedSiklusUuid || isSelectedSiklusActive) {
             return href;
         }
 
