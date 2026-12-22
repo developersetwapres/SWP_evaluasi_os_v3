@@ -18,6 +18,7 @@ class SiklusController extends Controller
      */
     public function index(): Response
     {
+
         return Inertia::render('admin/administrator/siklus-semester/page', $this->pageProps());
     }
 
@@ -78,6 +79,7 @@ class SiklusController extends Controller
         return back()->with('success', 'Data Siklus Semester berhasil diperbarui.');
     }
 
+
     /**
      * Build the shared props for the Siklus Semester CRUD page.
      *
@@ -93,8 +95,8 @@ class SiklusController extends Controller
 
         $sikluses = Siklus::query()
             ->select(['id', 'uuid', 'title', 'tanggal_mulai', 'tanggal_selesai', 'is_active', 'created_at', 'updated_at'])
-            ->when($search !== '', fn (Builder $query) => $query->where('title', 'like', "%{$search}%"))
-            ->orderByDesc('id')
+            ->when($search !== '', fn(Builder $query) => $query->where('title', 'like', "%{$search}%"))
+            ->orderByDesc('tanggal_mulai')
             ->paginate(15)
             ->withQueryString();
 

@@ -15,7 +15,7 @@ class SiklusSelectionService
     {
         return Siklus::query()
             ->select(['id', 'title', 'is_active', 'uuid'])
-            ->orderByDesc('id')
+            ->orderByDesc('tanggal_mulai')
             ->get();
     }
 

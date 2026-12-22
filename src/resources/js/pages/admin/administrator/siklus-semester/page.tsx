@@ -29,6 +29,16 @@ type SiklusPageProps = {
 
 const dateOnly = (value: string): string => String(value).slice(0, 10);
 
+const formatIndonesianDate = (value: string): string => {
+    const [year, month, day] = dateOnly(value).split('-').map(Number);
+
+    return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date(year, month - 1, day));
+};
+
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: dashboard() },
     { title: 'Administrator', href: home() },
@@ -40,12 +50,12 @@ const columns: CrudColumn<SiklusRecord>[] = [
     {
         key: 'tanggal_mulai',
         label: 'Tanggal Mulai',
-        render: (siklus) => dateOnly(siklus.tanggal_mulai),
+        render: (siklus) => formatIndonesianDate(siklus.tanggal_mulai),
     },
     {
         key: 'tanggal_selesai',
         label: 'Tanggal Selesai',
-        render: (siklus) => dateOnly(siklus.tanggal_selesai),
+        render: (siklus) => formatIndonesianDate(siklus.tanggal_selesai),
     },
     { key: 'is_active', label: 'Status' },
 ];
@@ -85,6 +95,8 @@ export default function SiklusSemesterPage({
     formOptions = {},
     initialDialog = null,
 }: SiklusPageProps) {
+    console.log(sikluses);
+
     return (
         <CrudManager
             title="Siklus Semester"
