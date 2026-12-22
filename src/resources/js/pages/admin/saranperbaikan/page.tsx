@@ -344,6 +344,7 @@ export default function SaranPerbaikan({
 
     const selectedJabatanId =
         initialSelectedJabatanId ?? positions?.[0]?.value ?? '';
+
     const entries = useMemo<PersonEntry[]>(() => {
         if (!Array.isArray(Outsourcings)) {
             return [];
@@ -370,23 +371,31 @@ export default function SaranPerbaikan({
     const selectedJabatanLabel =
         positions.find((position) => position.value === selectedJabatanId)
             ?.label || 'Semua Jabatan';
+
+    const selectedSiklusUuidForUrl = adminSikluses.some(
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid && siklus.is_active,
+    )
+        ? null
+        : adminSelectedSiklusUuid || null;
+
     const selectedSiklus = adminSikluses.find(
-        (siklus) => siklus.uuid === adminSelectedSiklusUuid,
+        (siklus) => siklus.uuid === selectedSiklusUuidForUrl,
     );
 
     const visitWithFilters = (filters: { jabatan_id: string }) => {
         setIsLoading(true);
         router.visit(
-            saranEvaluator({
+            saranEvaluator.url({
                 query: {
                     ...filters,
-                    siklus_uuid: adminSelectedSiklusUuid,
+                    siklus_uuid: selectedSiklusUuidForUrl,
                 },
             }),
             {
                 onFinish: () => {
                     setIsLoading(false);
                 },
+                preserveScroll: true,
             },
         );
     };
@@ -436,7 +445,7 @@ export default function SaranPerbaikan({
                             <Link
                                 href={exportSaranEvaluator({
                                     query: {
-                                        siklus_uuid: adminSelectedSiklusUuid,
+                                        siklus_uuid: selectedSiklusUuidForUrl,
                                     },
                                 })}
                             >

@@ -19,7 +19,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { collective, store } from '@/routes/penugasan';
+import { collective, index, store } from '@/routes/penugasan';
 import { Link, router, usePage } from '@inertiajs/react';
 import type { AssignmentEvaluator, PenugasanPeer } from '@/types';
 import { Separator } from '@radix-ui/react-separator';
@@ -154,9 +154,16 @@ export default function PeerAssignment({
     selectedKodeBiro = '',
 }: initialData) {
     const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
+
     const selectedSiklus = adminSikluses.find(
         (siklus) => siklus.uuid === adminSelectedSiklusUuid,
     );
+
+    const selectedSiklusUuidForUrl = adminSikluses.some(
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid && siklus.is_active,
+    )
+        ? null
+        : adminSelectedSiklusUuid || null;
 
     const canManageAssignments = selectedSiklus?.is_active ?? false;
     const [searchTerm, setSearchTerm] = useState('');
@@ -190,12 +197,14 @@ export default function PeerAssignment({
         setJabatanFilter(jabatanId);
         setUnitFilter(kodeBiro);
         router.get(
-            '/dashboard/penugasan-peer',
-            {
-                siklus_uuid: adminSelectedSiklusUuid || undefined,
-                jabatan_id: jabatanId || undefined,
-                kode_biro: kodeBiro || undefined,
-            },
+            index.url({
+                query: {
+                    siklus_uuid: selectedSiklusUuidForUrl,
+                    jabatan_id: jabatanId || undefined,
+                    kode_biro: kodeBiro || undefined,
+                },
+            }),
+            {},
             {
                 preserveState: true,
                 preserveScroll: true,

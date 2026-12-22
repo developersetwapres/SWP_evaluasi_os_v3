@@ -110,7 +110,7 @@ export default function RankingPage({
     allJabatan,
     selectedJabatanId: initialSelectedJabatanId,
 }: RankingPageProps) {
-    const { adminSelectedSiklusUuid } = usePage().props;
+    const { adminSikluses, adminSelectedSiklusUuid } = usePage().props;
     const [isLoading, setIsLoading] = useState(false);
 
     // Extract jabatan options - use allJabatan if provided, otherwise extract from current data
@@ -168,6 +168,12 @@ export default function RankingPage({
     const endIndex = startIndex + itemsPerPage;
     const paginatedData = currentData.slice(startIndex, endIndex);
 
+    const selectedSiklusUuidForUrl = adminSikluses.some(
+        (siklus) => siklus.uuid === adminSelectedSiklusUuid && siklus.is_active,
+    )
+        ? null
+        : adminSelectedSiklusUuid || null;
+
     const handlePositionChange = (jabatanId: string) => {
         setSelectedJabatanId(jabatanId);
         setCurrentPage(1);
@@ -178,13 +184,14 @@ export default function RankingPage({
             ranking.url({
                 query: {
                     jabatan_id: jabatanId,
-                    siklus_uuid: adminSelectedSiklusUuid || null,
+                    siklus_uuid: selectedSiklusUuidForUrl,
                 },
             }),
             {
                 onFinish: () => {
                     setIsLoading(false);
                 },
+                preserveScroll: true,
             },
         );
     };
