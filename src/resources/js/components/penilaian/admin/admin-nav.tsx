@@ -19,6 +19,7 @@ import { index as userIndex } from '@/routes/user';
 export function AdminNav() {
     const { url } = usePage();
     const { adminSelectedSiklusUuid } = usePage().props;
+
     const withSelectedSiklus = (href: string) => {
         if (!adminSelectedSiklusUuid) {
             return href;
