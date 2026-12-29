@@ -29,13 +29,18 @@ Route::middleware(['auth', 'verified', 'role:operator'])->group(function () {
     Route::get('/dashboard', [PenilaianController::class, 'rekaphasil'])->name('dashboard');
     Route::get('/dashboard/ranking-skor', [PenilaianController::class, 'ranking'])->name('os.ranking');
 
+    Route::get('/dashboard/saran-perbaikan-outsourcing/export', [PenugasanController::class, 'exportSaranPerbaikan'])->name('os.exportSaranEvaluator');
+    Route::get('/dashboard/saran-perbaikan-outsourcing', [PenugasanController::class, 'saranPerbaikan'])->name('os.saranEvaluator');
+
+    Route::get('/dashboard/status-penilaian', [PenugasanController::class, 'statusPenilaian'])->name('penugasan.statuspenilaian');
+    Route::get('/dashboard/status-penilaian-by-evaluators', [PenugasanController::class, 'byEvaluators'])->name('penugasan.evaluators');
+    Route::get('/dashboard/status-penilaian-by-outsourcing', [PenugasanController::class, 'byOutsourcings'])->name('penugasan.outsourcings');
+
     Route::get('/dashboard/penugasan-peer', [PenugasanController::class, 'index'])->name('penugasan.index');
     Route::get('/dashboard/penugasan-peer-kolektif', [PenugasanController::class, 'collective'])->name('penugasan.collective');
     Route::get('/dashboard/penugasan-peer-kolektif/daftar', [PenugasanController::class, 'collectiveAssigned'])->name('penugasan.collectiveAssigned');
     Route::post('/dashboard/penugasan-peer-kolektif', [PenugasanController::class, 'storeCollective'])->name('penugasan.collective.store');
     Route::post('/dashboard/penugasan-peer/store/{outsourcing:uuid}', [PenugasanController::class, 'store'])->name('penugasan.store');
-    Route::get('/dashboard/saran-perbaikan-outsourcing/export', [PenugasanController::class, 'exportSaranPerbaikan'])->name('os.exportSaranEvaluator');
-    Route::get('/dashboard/saran-perbaikan-outsourcing', [PenugasanController::class, 'saranPerbaikan'])->name('os.saranEvaluator');
 
     Route::get('/dashboard/user-management/{user}', [UserController::class, 'index'])->name('user.index');
 
@@ -53,10 +58,6 @@ Route::middleware(['auth', 'verified', 'role:administrator'])->group(function ()
 
     Route::put('/dashboard/pegawai-update/{pegawai:uuid}', [MasterPegawaiController::class, 'update'])->name('pegawai.update');
     Route::post('/dashboard/pegawai-store', [MasterPegawaiController::class, 'store'])->name('pegawai.store');
-
-    Route::get('/dashboard/status-penilaian', [PenugasanController::class, 'statusPenilaian'])->name('penugasan.statuspenilaian');
-    Route::get('/dashboard/status-penilaian-by-evaluators', [PenugasanController::class, 'byEvaluators'])->name('penugasan.evaluators');
-    Route::get('/dashboard/status-penilaian-by-outsourcing', [PenugasanController::class, 'byOutsourcings'])->name('penugasan.outsourcings');
 
     Route::post('/dashboard/penugasan-peer/reset/{penugasan:uuid}', [PenugasanController::class, 'reset'])->name('penugasan.reset');
 
